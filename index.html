@@ -1,0 +1,3261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="velvet">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Lavola</title>
+
+  <!-- PWA & iOS Safari Support -->
+  <meta name="theme-color" content="#0C0614" id="metaThemeColor">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Lavola">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+
+  <!-- Fonts with graceful offline fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* =====================================================================
+       Theme Tokens — Midnight Purple + Wine Red / Burgundy Velvet
+       ===================================================================== */
+    :root, [data-theme="velvet"] {
+      --bg-base: #09050F;
+      --bg-glow-1: rgba(154, 24, 68, 0.28);
+      --bg-glow-2: rgba(102, 40, 210, 0.25);
+      --bg-glow-3: rgba(74, 14, 58, 0.22);
+      --surface: rgba(21, 12, 30, 0.78);
+      --surface-solid: #160D21;
+      --surface-elevated: rgba(31, 18, 44, 0.88);
+      --surface-soft: rgba(255, 255, 255, 0.045);
+      --border: rgba(214, 152, 194, 0.13);
+      --border-strong: rgba(226, 158, 198, 0.26);
+      --text: #F7EFF5;
+      --text-sec: #B9A7C0;
+      --text-muted: #7F6E89;
+      --accent-1: #C2255C;      /* Wine Burgundy */
+      --accent-2: #7C3AED;      /* Midnight Purple */
+      --accent-grad: linear-gradient(135deg, #C2255C 0%, #8B2284 52%, #7C3AED 100%);
+      --accent-soft: rgba(194, 37, 92, 0.18);
+      --accent-soft-2: rgba(124, 58, 237, 0.20);
+      --accent-text: #F7B8CC;
+      --accent-text-2: #D8B4FE;
+      --ok: #34D399;
+      --ok-soft: rgba(52, 211, 153, 0.16);
+      --warn: #F6AD55;
+      --danger: #F43F5E;
+      --danger-soft: rgba(244, 63, 94, 0.16);
+      --shadow: 0 14px 40px rgba(3, 1, 8, 0.55);
+      --bar-bg: rgba(14, 8, 22, 0.84);
+      --meta-color: #0C0614;
+    }
+
+    [data-theme="burgundy"] {
+      --bg-base: #0B0408;
+      --bg-glow-1: rgba(176, 22, 66, 0.34);
+      --bg-glow-2: rgba(94, 14, 48, 0.28);
+      --bg-glow-3: rgba(122, 18, 56, 0.18);
+      --surface: rgba(25, 11, 18, 0.80);
+      --surface-solid: #190B12;
+      --surface-elevated: rgba(38, 16, 27, 0.90);
+      --border: rgba(235, 150, 178, 0.14);
+      --border-strong: rgba(240, 162, 188, 0.28);
+      --text: #FBF1F4;
+      --text-sec: #C6A6B1;
+      --text-muted: #8A6A76;
+      --accent-1: #C81E56;
+      --accent-2: #881337;
+      --accent-grad: linear-gradient(135deg, #E11D5F 0%, #A61B4D 55%, #6B1136 100%);
+      --accent-soft: rgba(200, 30, 86, 0.20);
+      --accent-soft-2: rgba(244, 180, 198, 0.14);
+      --accent-text: #FBC2D3;
+      --accent-text-2: #F0ABFC;
+      --bar-bg: rgba(16, 7, 12, 0.86);
+      --meta-color: #0E050A;
+    }
+
+    [data-theme="midnight"] {
+      --bg-base: #070511;
+      --bg-glow-1: rgba(109, 40, 217, 0.33);
+      --bg-glow-2: rgba(140, 28, 118, 0.22);
+      --bg-glow-3: rgba(56, 22, 118, 0.24);
+      --surface: rgba(16, 12, 32, 0.80);
+      --surface-solid: #100C20;
+      --surface-elevated: rgba(26, 20, 48, 0.90);
+      --border: rgba(186, 162, 245, 0.14);
+      --border-strong: rgba(200, 178, 252, 0.28);
+      --text: #F4F1FC;
+      --text-sec: #B2A6CA;
+      --text-muted: #766B91;
+      --accent-1: #7C3AED;
+      --accent-2: #A21CAF;
+      --accent-grad: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 50%, #B81D7A 100%);
+      --accent-soft: rgba(124, 58, 237, 0.22);
+      --accent-soft-2: rgba(194, 37, 130, 0.18);
+      --accent-text: #DDD6FE;
+      --accent-text-2: #F5B8DA;
+      --bar-bg: rgba(10, 7, 22, 0.86);
+      --meta-color: #080514;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-base);
+      color: var(--text);
+      font-family: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* Fixed Ambient Velvet Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse 85% 60% at 88% 4%, var(--bg-glow-1), transparent 62%),
+        radial-gradient(ellipse 80% 60% at 10% 94%, var(--bg-glow-2), transparent 62%),
+        radial-gradient(ellipse 65% 50% at 50% 44%, var(--bg-glow-3), transparent 70%),
+        var(--bg-base);
+      pointer-events: none;
+    }
+
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+    }
+
+    .hidden { display: none !important; }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Smooth scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 999px; }
+
+    /* =====================================================================
+       Setup / Login Screen
+       ===================================================================== */
+    .setup-screen {
+      min-height: 100dvh;
+      padding: calc(env(safe-area-inset-top) + 28px) 18px calc(env(safe-area-inset-bottom) + 28px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .setup-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-strong);
+      border-radius: 28px;
+      padding: 28px 22px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .brand-hero img {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(194, 37, 92, 0.35);
+      margin-bottom: 12px;
+    }
+
+    .brand-hero h1 {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(120deg, #FBF0F5 15%, var(--accent-text) 55%, var(--accent-text-2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-hero p {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--text-sec);
+    }
+
+    .user-pick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .user-pick {
+      padding: 13px 10px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .user-pick .avatar-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .user-pick.active {
+      background: linear-gradient(135deg, rgba(194,37,92,0.24), rgba(124,58,237,0.24));
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 1px rgba(194, 37, 92, 0.35), 0 8px 20px rgba(124, 58, 237, 0.20);
+    }
+
+    .user-pick.active .avatar-dot {
+      background: var(--accent-grad);
+      color: #fff;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-sec);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(8, 4, 14, 0.65);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input:focus {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .input.has-eye {
+      padding-left: 44px;
+    }
+
+    .eye-btn {
+      position: absolute;
+      left: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-sec);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 15px;
+      background: var(--accent-grad);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(162, 28, 92, 0.35);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      padding: 10px 14px;
+      border-radius: 13px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      transition: background 0.15s;
+    }
+
+    .btn-ghost:active { background: rgba(255,255,255,0.09); }
+
+    .btn-danger {
+      padding: 10px 14px;
+      border-radius: 13px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(244, 63, 94, 0.32);
+      color: #FDA4AF;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .setup-note {
+      margin-top: 14px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: rgba(124, 58, 237, 0.09);
+      border: 1px solid rgba(186, 152, 240, 0.14);
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--text-sec);
+    }
+
+    .err-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(244, 63, 94, 0.32);
+      color: #FECDD3;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    /* =====================================================================
+       App Shell Layout
+       ===================================================================== */
+    .app-shell {
+      min-height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding-bottom: calc(env(safe-area-inset-bottom) + 96px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
+      background: rgba(9, 5, 15, 0.62);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(194, 37, 92, 0.28);
+    }
+
+    .brand-word {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      background: linear-gradient(120deg, #FBF0F5 20%, var(--accent-text) 65%, var(--accent-text-2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .user-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-text);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      transition: background 0.15s, transform 0.15s;
+    }
+
+    .icon-btn:active { transform: scale(0.94); background: rgba(255,255,255,0.09); }
+    .icon-btn svg { width: 19px; height: 19px; }
+
+    .spin { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .banner-offline {
+      margin: 10px 16px 0;
+      padding: 9px 13px;
+      border-radius: 12px;
+      background: rgba(246, 173, 85, 0.14);
+      border: 1px solid rgba(246, 173, 85, 0.32);
+      color: #FBD38D;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    main {
+      padding: 14px 16px 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 0 11px;
+    }
+
+    .section-head:first-child { margin-top: 4px; }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-grad);
+      box-shadow: 0 0 10px var(--accent-1);
+    }
+
+    .section-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Stats Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 6px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(180deg, #FFFFFF, var(--accent-text));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stat-label {
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--text-sec);
+      white-space: nowrap;
+    }
+
+    /* Cards: Up Next & Upcoming */
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 11px;
+      box-shadow: 0 8px 26px rgba(4, 1, 10, 0.32);
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .glass-card:active { border-color: var(--border-strong); }
+
+    .upnext-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .poster-sm {
+      width: 56px;
+      height: 84px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(145deg, rgba(160,26,72,0.35), rgba(88,28,170,0.35));
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .poster-sm img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .poster-ph {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .upnext-info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .media-title {
+      font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: right;
+    }
+
+    .upnext-meta {
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .ep-plus {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft-2);
+      color: var(--accent-text-2);
+      border: 1px solid rgba(216, 180, 254, 0.22);
+    }
+
+    .ep-name {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--text-sec);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: right;
+    }
+
+    .prog-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prog-track {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      transition: width 0.35s ease;
+    }
+
+    .prog-fill.partner {
+      background: linear-gradient(90deg, #9333EA, #C084FC);
+    }
+
+    .prog-label {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Big Tactile Check Button */
+    .check-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-sec);
+      transition: all 0.2s ease;
+    }
+
+    .check-btn svg { width: 20px; height: 20px; stroke-width: 2.6; }
+    .check-btn:active { transform: scale(0.9); }
+
+    .check-btn.done {
+      background: var(--accent-grad);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(194, 37, 92, 0.42);
+    }
+
+    .check-btn.busy {
+      opacity: 0.7;
+      border-color: var(--accent-1);
+    }
+
+    /* Upcoming Countdown Badge */
+    .countdown-box {
+      min-width: 60px;
+      padding: 8px 6px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      background: linear-gradient(155deg, var(--accent-soft), var(--accent-soft-2));
+      border: 1px solid var(--border-strong);
+      text-align: center;
+    }
+
+    .countdown-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--accent-text);
+    }
+
+    .countdown-unit {
+      margin-top: 3px;
+      font-size: 10.5px;
+      color: var(--text-sec);
+      font-weight: 600;
+    }
+
+    .countdown-box.soon .countdown-num {
+      font-size: 14px;
+      color: #FDE68A;
+    }
+
+    /* Horizontal Movie Shelf */
+    .h-shelf {
+      display: flex;
+      gap: 11px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scroll-snap-type: x proximity;
+    }
+
+    .h-shelf::-webkit-scrollbar { display: none; }
+
+    .shelf-card {
+      width: 118px;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      cursor: pointer;
+    }
+
+    .shelf-poster {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(160,26,72,0.3), rgba(88,28,170,0.3));
+      border: 1px solid var(--border);
+    }
+
+    .shelf-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .shelf-title {
+      margin-top: 6px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: right;
+    }
+
+    /* Filter Pills & Segmented Controls */
+    .segmented {
+      display: flex;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sec);
+      transition: all 0.18s;
+    }
+
+    .seg-btn.active {
+      background: var(--accent-grad);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(194, 37, 92, 0.28);
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+      transition: all 0.18s;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-1);
+      color: var(--accent-text);
+    }
+
+    .sort-select {
+      margin-right: auto;
+      flex-shrink: 0;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+      outline: none;
+    }
+
+    /* Poster Grid (Library / Partner) */
+    .poster-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+
+    @media (min-width: 560px) {
+      .poster-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 780px) {
+      .poster-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .grid-card {
+      position: relative;
+      border-radius: 17px;
+      overflow: hidden;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 24px rgba(3, 1, 8, 0.35);
+      transition: transform 0.16s, border-color 0.2s;
+    }
+
+    .grid-card:active { transform: scale(0.98); border-color: var(--border-strong); }
+
+    .grid-poster {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      width: 100%;
+      background: linear-gradient(145deg, rgba(160,26,72,0.28), rgba(88,28,170,0.32));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .grid-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .grid-poster::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9,5,15,0.45) 0%, transparent 32%, transparent 62%, rgba(9,5,15,0.92) 100%);
+      pointer-events: none;
+    }
+
+    .badge-top-right {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 2;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 8px;
+      background: rgba(12, 6, 20, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text);
+    }
+
+    .badge-top-left {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 8px;
+      background: rgba(12, 6, 20, 0.78);
+      border: 1px solid rgba(246, 173, 85, 0.35);
+      color: #FDE68A;
+    }
+
+    .grid-overlay-meta {
+      position: absolute;
+      bottom: 8px;
+      right: 9px;
+      left: 9px;
+      z-index: 2;
+    }
+
+    .grid-title {
+      font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: right;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    }
+
+    .grid-foot {
+      padding: 8px 9px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .grid-status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-sec);
+    }
+
+    .mini-add-btn {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-text);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    /* Shared Comparison Card */
+    .shared-bars {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .shared-bar-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+    }
+
+    .shared-who {
+      min-width: 34px;
+      font-weight: 700;
+      color: var(--text-sec);
+    }
+
+    .sync-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .sync-pill.equal { background: var(--ok-soft); color: #6EE7B7; border: 1px solid rgba(52,211,153,0.3); }
+    .sync-pill.me-lead { background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--border-strong); }
+    .sync-pill.partner-lead { background: var(--accent-soft-2); color: var(--accent-text-2); border: 1px solid rgba(216,180,254,0.28); }
+
+    /* Search View */
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search-input-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap input {
+      width: 100%;
+      padding: 12px 14px 12px 38px;
+      border-radius: 15px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      font-size: 14.5px;
+      outline: none;
+    }
+
+    .search-input-wrap input:focus {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      left: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: var(--text-muted);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-go {
+      padding: 0 16px;
+      border-radius: 15px;
+      background: var(--accent-grad);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .search-result-desc {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-align: right;
+      line-height: 1.45;
+    }
+
+    .add-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .add-pill.in-lib {
+      background: var(--ok-soft);
+      border: 1px solid rgba(52,211,153,0.3);
+      color: #6EE7B7;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-sec);
+    }
+
+    .empty-state .em-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+      opacity: 0.85;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      color: var(--text);
+    }
+
+    .empty-state p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* Bottom Navigation Bar (Floating Velvet Glass) */
+    .bottom-nav {
+      position: fixed;
+      right: 12px;
+      left: 12px;
+      bottom: calc(env(safe-area-inset-bottom) + 10px);
+      max-width: 520px;
+      margin: 0 auto;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px;
+      border-radius: 24px;
+      background: var(--bar-bg);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 16px 40px rgba(2, 0, 6, 0.72);
+    }
+
+    .nav-item {
+      padding: 8px 4px 7px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item svg { width: 21px; height: 21px; stroke-width: 1.9; }
+
+    .nav-item.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(194,37,92,0.28), rgba(124,58,237,0.32));
+      box-shadow: inset 0 0 0 1px rgba(240, 178, 210, 0.22);
+    }
+
+    .nav-item.active svg {
+      color: var(--accent-text);
+    }
+
+    /* =====================================================================
+       Modals (Bottom Sheet on Mobile, Centered on Desktop)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(4, 1, 9, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @media (min-width: 680px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(28px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: 28px 28px 0 0;
+      padding-bottom: calc(env(safe-area-inset-bottom) + 22px);
+      box-shadow: 0 -10px 50px rgba(0,0,0,0.65);
+      animation: slideUp 0.22s ease;
+      position: relative;
+    }
+
+    @media (min-width: 680px) {
+      .modal-sheet {
+        border-radius: 28px;
+        border-bottom: 1px solid var(--border-strong);
+        padding-bottom: 22px;
+      }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.20);
+      margin: 10px auto 0;
+    }
+
+    .modal-close {
+      position: sticky;
+      top: 12px;
+      float: left;
+      margin: 10px 0 0 14px;
+      z-index: 10;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(12, 6, 20, 0.78);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-hero {
+      position: relative;
+      padding: 16px 18px 18px;
+      overflow: hidden;
+      border-radius: 28px 28px 0 0;
+    }
+
+    .detail-hero-bg {
+      position: absolute;
+      inset: -20px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(26px) saturate(1.25);
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .detail-hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(16,8,26,0.35), var(--surface-solid) 98%);
+      pointer-events: none;
+    }
+
+    .detail-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding-top: 8px;
+    }
+
+    .poster-lg {
+      width: 96px;
+      height: 144px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(145deg, rgba(160,26,72,0.35), rgba(88,28,170,0.35));
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .poster-lg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .detail-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .detail-title {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: right;
+    }
+
+    .detail-meta {
+      margin-top: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.10);
+      color: var(--text-sec);
+    }
+
+    .meta-pill.partner {
+      background: var(--accent-soft-2);
+      border-color: rgba(216,180,254,0.28);
+      color: var(--accent-text-2);
+    }
+
+    .detail-body {
+      padding: 4px 18px 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .sub-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin: 14px 0 7px;
+    }
+
+    .rating-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .rating-row::-webkit-scrollbar { display: none; }
+
+    .rate-chip {
+      min-width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sec);
+      flex-shrink: 0;
+    }
+
+    .rate-chip.active {
+      background: linear-gradient(135deg, #F59E0B, #C2255C);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .detail-actions > button { flex: 1; min-width: 120px; }
+
+    .ep-header {
+      margin-top: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ep-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(255,255,255,0.05);
+      margin-bottom: 7px;
+    }
+
+    .ep-row.watched {
+      background: rgba(194, 37, 92, 0.08);
+      border-color: rgba(194, 37, 92, 0.18);
+    }
+
+    .ep-num {
+      min-width: 34px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-text);
+    }
+
+    .ep-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ep-main-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: right;
+    }
+
+    .ep-main-sub {
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .partner-dot {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft-2);
+      color: var(--accent-text-2);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .future-tag {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.07);
+      color: var(--text-sec);
+      font-size: 10px;
+    }
+
+    /* Settings Theme Cards */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .theme-opt {
+      padding: 11px 6px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .theme-opt.active {
+      border-color: var(--accent-1);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .swatch {
+      width: 34px;
+      height: 16px;
+      border-radius: 999px;
+      margin: 0 auto 7px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 64px);
+      right: 16px;
+      left: 16px;
+      z-index: 120;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .toast {
+      max-width: 420px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: rgba(22, 12, 34, 0.94);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      animation: slideUp 0.2s ease;
+    }
+
+    .toast.ok { border-color: rgba(52, 211, 153, 0.45); color: #A7F3D0; }
+    .toast.err { border-color: rgba(244, 63, 94, 0.55); color: #FECDD3; }
+
+    /* Loading Skeleton */
+    .loader-box {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-sec);
+      font-size: 13.5px;
+    }
+
+    .spinner-ring {
+      width: 30px;
+      height: 30px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.12);
+      border-top-color: var(--accent-1);
+      animation: spin 0.75s linear infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <!-- =================================================================== -->
+  <!-- Setup / Login Screen                                                -->
+  <!-- =================================================================== -->
+  <section id="setupScreen" class="setup-screen hidden">
+    <div class="setup-card">
+      <div class="brand-hero">
+        <img src="./icon-192.png" alt="Lavola">
+        <h1>Lavola</h1>
+        <p>مسلسلاتنا وأفلامنا في مكان واحد خاص</p>
+      </div>
+
+      <div class="user-pick-grid" role="group" aria-label="اختر الحساب">
+        <button type="button" class="user-pick active" data-pick-user="faris">
+          <span class="avatar-dot">ف</span>
+          <span>فارس</span>
+        </button>
+        <button type="button" class="user-pick" data-pick-user="joud">
+          <span class="avatar-dot">ج</span>
+          <span>جود</span>
+        </button>
+      </div>
+
+      <form id="setupForm" autocomplete="off">
+        <div class="field">
+          <label for="cfgUrl">رابط الخادم (Web App URL من Apps Script)</label>
+          <input id="cfgUrl" class="input ltr" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" required>
+        </div>
+
+        <div class="field">
+          <label for="cfgToken">رمز التطبيق السري (APP_TOKEN)</label>
+          <div class="input-wrap">
+            <input id="cfgToken" class="input ltr has-eye" type="password" placeholder="••••••••••••" required>
+            <button type="button" class="eye-btn" data-toggle-pw="cfgToken" aria-label="إظهار أو إخفاء">👁</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cfgPin">رمز الدخول الشخصي (PIN)</label>
+          <div class="input-wrap">
+            <input id="cfgPin" class="input ltr has-eye" type="password" inputmode="numeric" placeholder="••••" required>
+            <button type="button" class="eye-btn" data-toggle-pw="cfgPin" aria-label="إظهار أو إخفاء">👁</button>
+          </div>
+        </div>
+
+        <button id="setupSubmitBtn" type="submit" class="btn-primary">دخول واختبار الاتصال</button>
+        <div id="setupErr" class="err-box hidden"></div>
+      </form>
+
+      <div class="setup-note">
+        🔒 جميع المفاتيح والبيانات تبقى محفوظة داخل جهازك فقط ولا تُرفع إلى GitHub.<br>
+        📱 <b>ملاحظة لآيفون:</b> أضيفي التطبيق إلى الشاشة الرئيسية من Safari أولاً، ثم سجّلي الدخول من الأيقونة نفسها حتى يبقى محفوظاً دائماً.
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- Main Application Shell                                              -->
+  <!-- =================================================================== -->
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <img src="./icon-192.png" alt="Lavola">
+        <div>
+          <div class="brand-word">Lavola</div>
+        </div>
+        <span class="user-chip" id="userChip">فارس</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="refreshBtn" aria-label="مزامنة الآن" title="مزامنة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="settingsBtn" aria-label="الإعدادات" title="الإعدادات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="syncBanner" class="banner-offline hidden">
+      <span id="syncBannerText">تعذّر التحديث الآن — تُعرض النسخة المحفوظة.</span>
+      <button type="button" class="btn-ghost" style="padding:5px 10px;font-size:11.5px;" id="bannerRetryBtn">إعادة المحاولة</button>
+    </div>
+
+    <main id="viewContainer"></main>
+
+    <nav class="bottom-nav" role="tablist" aria-label="التنقل الرئيسي">
+      <button type="button" class="nav-item active" data-tab="home" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+        </svg>
+        <span>الرئيسية</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="library" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="9" rx="2"/><rect x="14" y="16" width="7" height="4" rx="1.5"/>
+        </svg>
+        <span>مكتبتي</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="shared" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>معاً</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="search" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+        </svg>
+        <span>بحث</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modalRoot"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORE_CFG = 'lavola_cfg_v1';
+      const STORE_THEME = 'lavola_theme_v1';
+      const STORE_CACHE = 'lavola_cache_v1';
+      const APP_VERSION = '1.0.0';
+
+      const USER_AR = { faris: 'فارس', joud: 'جود' };
+      const STATUS_AR = {
+        watching: 'أتابعه حالياً',
+        planned: 'في الانتظار',
+        completed: 'مكتمل',
+        dropped: 'متوقف'
+      };
+      const STATUS_SHORT = {
+        watching: 'أتابعه',
+        planned: 'قائمة الانتظار',
+        completed: 'مكتمل',
+        dropped: 'متوقف'
+      };
+      const THEME_META = {
+        velvet: '#0C0614',
+        burgundy: '#0E050A',
+        midnight: '#080514'
+      };
+
+      const state = {
+        cfg: null,
+        theme: 'velvet',
+        tab: 'home',
+        syncing: false,
+        syncError: '',
+        library: {
+          user: '',
+          partner: '',
+          server_date: '',
+          synced_at: '',
+          backend_version: '',
+          me: [],
+          partner_items: [],
+          shared: []
+        },
+        libFilterType: 'all',
+        libFilterStatus: 'all',
+        libSort: 'recent',
+        sharedSubTab: 'shared',
+        partnerFilterStatus: 'all',
+        searchQuery: '',
+        searchType: 'multi',
+        searchResults: [],
+        searchBusy: false,
+        searchDone: false,
+        busyKeys: new Set(),
+        detail: null,
+        detailSeason: 1,
+        detailConfirmDelete: false,
+        settingsConfirmLogout: false,
+        setupPickedUser: 'faris'
+      };
+
+      let toastTimer = null;
+
+      // =====================================================================
+      // Helpers
+      // =====================================================================
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function pad2(n) {
+        const v = parseInt(n, 10) || 0;
+        return v < 10 ? '0' + v : String(v);
+      }
+
+      function itemKey(type, id) {
+        return `${type}:${id}`;
+      }
+
+      function userLabel(u) {
+        return USER_AR[u] || u;
+      }
+
+      function partnerKey() {
+        return state.cfg?.user === 'faris' ? 'joud' : 'faris';
+      }
+
+      function leadText(diff, partnerCode) {
+        if (diff === 0) return { cls: 'equal', text: 'متفقان ✓' };
+        if (diff > 0) return { cls: 'me-lead', text: `أنت متقدم بـ ${diff}` };
+        const abs = Math.abs(diff);
+        const verb = partnerCode === 'joud' ? 'متقدمة' : 'متقدم';
+        return { cls: 'partner-lead', text: `${userLabel(partnerCode)} ${verb} بـ ${abs}` };
+      }
+
+      function watchedByPartnerLabel(partnerCode) {
+        return partnerCode === 'joud' ? 'جود شاهدتها' : 'فارس شاهدها';
+      }
+
+      function showToast(msg, kind = 'info') {
+        const wrap = $('#toastWrap');
+        if (!wrap) return;
+        clearTimeout(toastTimer);
+        wrap.innerHTML = `<div class="toast ${esc(kind)}">${esc(msg)}</div>`;
+        toastTimer = setTimeout(() => { wrap.innerHTML = ''; }, 3000);
+      }
+
+      function haptic() {
+        try { if (navigator.vibrate) navigator.vibrate(14); } catch (_) {}
+      }
+
+      function applyTheme(t) {
+        const valid = THEME_META[t] ? t : 'velvet';
+        state.theme = valid;
+        document.documentElement.setAttribute('data-theme', valid);
+        const meta = $('#metaThemeColor');
+        if (meta) meta.setAttribute('content', THEME_META[valid]);
+        try { localStorage.setItem(STORE_THEME, valid); } catch (_) {}
+      }
+
+      function saveCache() {
+        try {
+          localStorage.setItem(STORE_CACHE, JSON.stringify(state.library));
+        } catch (_) {}
+      }
+
+      function loadCache() {
+        try {
+          const raw = localStorage.getItem(STORE_CACHE);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.me) && parsed.user === state.cfg?.user) {
+            state.library = Object.assign(state.library, parsed);
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      function saveCfg(cfg) {
+        state.cfg = cfg;
+        try { localStorage.setItem(STORE_CFG, JSON.stringify(cfg)); } catch (_) {}
+      }
+
+      function loadCfg() {
+        try {
+          const raw = localStorage.getItem(STORE_CFG);
+          if (!raw) return null;
+          const c = JSON.parse(raw);
+          if (c && c.apiUrl && c.token && c.user && c.pin) return c;
+        } catch (_) {}
+        return null;
+      }
+
+      function posterHtml(url, title, imgClass = '') {
+        const first = (title || 'L').trim().charAt(0).toUpperCase() || 'L';
+        if (!url) return `<span class="poster-ph">${esc(first)}</span>`;
+        return `<img class="${esc(imgClass)}" src="${esc(url)}" alt="${esc(title)}" data-ph="${esc(first)}" loading="lazy" decoding="async">`;
+      }
+
+      function checkSvg() {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+      }
+
+      // =====================================================================
+      // API Client (POST text/plain to bypass Apps Script CORS preflight)
+      // =====================================================================
+      async function apiCall(action, extra = {}, cfgOverride = null, timeoutMs = 28000) {
+        const cfg = cfgOverride || state.cfg;
+        if (!cfg) throw new Error('يرجى تسجيل الدخول أولاً.');
+
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const resp = await fetch(cfg.apiUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(Object.assign({
+              token: cfg.token,
+              user: cfg.user,
+              pin: cfg.pin,
+              action
+            }, extra)),
+            signal: ctrl.signal
+          });
+
+          const text = await resp.text();
+          let data;
+          try {
+            data = JSON.parse(text);
+          } catch (_) {
+            throw new Error('استجابة غير متوقعة من الخادم. تأكد من أن النشر مضبوط على "أي شخص".');
+          }
+          if (!resp.ok || !data.ok) {
+            throw new Error(data.error || `خطأ من الخادم (HTTP ${resp.status})`);
+          }
+          return data;
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            throw new Error('انتهت مهلة الاتصال — جرّب مرة أخرى.');
+          }
+          throw err;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      // Keep shared[] instantly accurate whenever me[] updates
+      function recomputeSharedLocal() {
+        const pMap = {};
+        (state.library.partner_items || []).forEach((it) => {
+          pMap[itemKey(it.type, it.tmdb_id)] = it;
+        });
+        const shared = [];
+        (state.library.me || []).forEach((meIt) => {
+          const pIt = pMap[itemKey(meIt.type, meIt.tmdb_id)];
+          if (pIt) {
+            shared.push({
+              tmdb_id: meIt.tmdb_id,
+              type: meIt.type,
+              title: meIt.title,
+              poster_w154: meIt.poster_w154,
+              poster_w342: meIt.poster_w342,
+              total_aired_episodes: meIt.total_aired_episodes,
+              me_status: meIt.list_status,
+              me_watched: meIt.watched_count,
+              me_rating: meIt.rating,
+              me_next: meIt.next_episode ? (`S${pad2(meIt.next_episode.season)}E${pad2(meIt.next_episode.episode)}`) : '',
+              partner_status: pIt.list_status,
+              partner_watched: pIt.watched_count,
+              partner_rating: pIt.rating,
+              partner_next: pIt.next_episode ? (`S${pad2(pIt.next_episode.season)}E${pad2(pIt.next_episode.episode)}`) : ''
+            });
+          }
+        });
+        state.library.shared = shared;
+      }
+
+      function upsertMyItemLocal(item) {
+        if (!item) return;
+        const k = itemKey(item.type, item.tmdb_id);
+        const idx = state.library.me.findIndex((x) => itemKey(x.type, x.tmdb_id) === k);
+        if (idx >= 0) state.library.me[idx] = item;
+        else state.library.me.unshift(item);
+        state.library.me.sort((a, b) => (a.updated_at < b.updated_at ? 1 : (a.updated_at > b.updated_at ? -1 : 0)));
+        recomputeSharedLocal();
+        saveCache();
+      }
+
+      function removeMyItemLocal(tmdbId, type) {
+        const k = itemKey(type, tmdbId);
+        state.library.me = state.library.me.filter((x) => itemKey(x.type, x.tmdb_id) !== k);
+        recomputeSharedLocal();
+        saveCache();
+      }
+
+      function inMyLibrary(tmdbId, type) {
+        const k = itemKey(type, tmdbId);
+        return state.library.me.find((x) => itemKey(x.type, x.tmdb_id) === k) || null;
+      }
+
+      // =====================================================================
+      // Sync
+      // =====================================================================
+      async function syncLibrary(silent = false) {
+        if (state.syncing || !state.cfg) return;
+        state.syncing = true;
+        state.syncError = '';
+        updateSyncUI();
+        try {
+          const data = await apiCall('get_library', { scope: 'both' });
+          state.library = {
+            user: data.user,
+            partner: data.partner,
+            server_date: data.server_date,
+            synced_at: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
+            backend_version: state.library.backend_version || '1.0.0',
+            me: Array.isArray(data.me) ? data.me : [],
+            partner_items: Array.isArray(data.partner_items) ? data.partner_items : [],
+            shared: Array.isArray(data.shared) ? data.shared : []
+          };
+          saveCache();
+          if (!silent) showToast('تمت المزامنة بنجاح', 'ok');
+        } catch (err) {
+          state.syncError = err.message || 'تعذّرت المزامنة';
+          if (!silent) showToast(state.syncError, 'err');
+        } finally {
+          state.syncing = false;
+          updateSyncUI();
+          renderCurrentView();
+        }
+      }
+
+      function updateSyncUI() {
+        const icon = $('#refreshBtn svg');
+        if (icon) icon.classList.toggle('spin', state.syncing);
+        const banner = $('#syncBanner');
+        const txt = $('#syncBannerText');
+        if (banner && txt) {
+          if (state.syncError) {
+            txt.textContent = state.syncError;
+            banner.classList.remove('hidden');
+          } else {
+            banner.classList.add('hidden');
+          }
+        }
+      }
+
+      // =====================================================================
+      // Render Views
+      // =====================================================================
+      function renderCurrentView() {
+        $$('.nav-item').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === state.tab);
+        });
+        const container = $('#viewContainer');
+        if (!container) return;
+
+        if (state.tab === 'home') container.innerHTML = renderHome();
+        else if (state.tab === 'library') container.innerHTML = renderLibrary();
+        else if (state.tab === 'shared') container.innerHTML = renderShared();
+        else if (state.tab === 'search') container.innerHTML = renderSearch();
+      }
+
+      function renderHome() {
+        const me = state.library.me || [];
+        if (state.syncing && me.length === 0) {
+          return `<div class="loader-box"><div class="spinner-ring"></div>جاري تحميل مكتبتك...</div>`;
+        }
+
+        const watchingItems = me.filter((x) => x.list_status === 'watching');
+        const upNext = me.filter((x) => x.type === 'tv' && x.list_status === 'watching' && x.next_episode);
+        const upcoming = me
+          .filter((x) => (x.list_status === 'watching' || x.list_status === 'planned') && x.days_until_next !== null && x.days_until_next >= 0)
+          .sort((a, b) => a.days_until_next - b.days_until_next);
+        const moviesQueue = me.filter((x) => x.type === 'movie' && (x.list_status === 'watching' || x.list_status === 'planned') && (x.days_until_next === null || x.days_until_next <= 0));
+        const totalWatchedEps = me.filter((x) => x.type === 'tv').reduce((s, x) => s + (x.watched_count || 0), 0);
+
+        const statsHtml = `
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-num">${watchingItems.length}</div>
+              <div class="stat-label">أتابعها</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">${upcoming.length}</div>
+              <div class="stat-label">قادمة</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">${totalWatchedEps}</div>
+              <div class="stat-label">حلقات</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">${(state.library.shared || []).length}</div>
+              <div class="stat-label">مشتركة</div>
+            </div>
+          </div>
+        `;
+
+        if (me.length === 0) {
+          return `
+            ${statsHtml}
+            <div class="empty-state">
+              <div class="em-icon">🎬</div>
+              <h3>مكتبتك في Lavola جاهزة</h3>
+              <p>ابدأ بإضافة أول مسلسل أو فيلم تتابعه، وستظهر هنا الحلقات التالية والعدّاد التنازلي تلقائياً.</p>
+              <button type="button" class="btn-primary" style="max-width:240px;" data-go-tab="search">ابحث وأضف عملاً</button>
+            </div>
+          `;
+        }
+
+        const upNextHtml = upNext.length > 0 ? `
+          <div class="card-list">
+            ${upNext.map((it) => {
+              const k = itemKey(it.type, it.tmdb_id);
+              const busy = state.busyKeys.has(k);
+              const pct = it.total_aired_episodes > 0 ? Math.min(100, Math.round((it.watched_count / it.total_aired_episodes) * 100)) : 0;
+              const remAfter = Math.max(0, (it.remaining_count || 1) - 1);
+              return `
+                <div class="glass-card">
+                  <div class="upnext-row">
+                    <div class="poster-sm" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
+                      ${posterHtml(it.poster_w154, it.title)}
+                    </div>
+                    <div class="upnext-info" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
+                      <div class="media-title ltr">${esc(it.title)}</div>
+                      <div class="upnext-meta">
+                        <span class="ltr">S${pad2(it.next_episode.season)} · E${pad2(it.next_episode.episode)}</span>
+                        ${remAfter > 0 ? `<span class="ep-plus ltr">+${remAfter}</span>` : ''}
+                      </div>
+                      <div class="ep-name ltr">${esc(it.next_episode.name || 'Episode ' + it.next_episode.episode)}</div>
+                      <div class="prog-row">
+                        <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+                        <span class="prog-label ltr">${it.watched_count}/${it.total_aired_episodes}</span>
+                      </div>
+                    </div>
+                    <button type="button" class="check-btn ${busy ? 'busy' : ''}" data-quick-watch="${it.tmdb_id}" data-season="${it.next_episode.season}" data-episode="${it.next_episode.episode}" ${busy ? 'disabled' : ''} aria-label="تمت مشاهدة الحلقة">
+                      ${checkSvg()}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="empty-state" style="padding:22px 16px;">
+            <p style="margin:0;">لا توجد حلقات بانتظار المشاهدة حالياً — أنت مواكب لكل مسلسلاتك! ✨</p>
+          </div>
+        `;
+
+        const upcomingHtml = upcoming.length > 0 ? `
+          <div class="section-head">
+            <h2 class="section-title"><span class="dot"></span>القادم قريباً</h2>
+            <span class="section-count">${upcoming.length}</span>
+          </div>
+          <div class="card-list">
+            ${upcoming.slice(0, 8).map((it) => {
+              const d = it.days_until_next;
+              const isSoon = d <= 1;
+              const dayBig = d === 0 ? 'اليوم' : (d === 1 ? 'غداً' : String(d));
+              const daySub = d <= 1 ? (it.type === 'movie' ? 'فيلم' : 'حلقة') : 'يوم';
+              const subTxt = it.type === 'movie'
+                ? 'إصدار فيلم'
+                : (it.next_episode ? `موسم قادم · ${it.next_air_date}` : `حلقة جديدة · ${it.next_air_date}`);
+              return `
+                <div class="glass-card" style="cursor:pointer;" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
+                  <div class="upnext-row">
+                    <div class="poster-sm">${posterHtml(it.poster_w154, it.title)}</div>
+                    <div class="upnext-info">
+                      <div class="media-title ltr">${esc(it.title)}</div>
+                      <div class="upnext-meta">
+                        <span>${it.type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
+                      </div>
+                      <div class="ep-name ltr">${esc(it.next_air_date || subTxt)}</div>
+                    </div>
+                    <div class="countdown-box ${isSoon ? 'soon' : ''}">
+                      <div class="countdown-num">${esc(dayBig)}</div>
+                      <div class="countdown-unit">${esc(daySub)}</div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        const moviesHtml = moviesQueue.length > 0 ? `
+          <div class="section-head">
+            <h2 class="section-title"><span class="dot"></span>أفلام في قائمتي</h2>
+            <span class="section-count">${moviesQueue.length}</span>
+          </div>
+          <div class="h-shelf">
+            ${moviesQueue.slice(0, 12).map((it) => `
+              <div class="shelf-card" data-open-detail="${it.tmdb_id}" data-type="movie">
+                <div class="shelf-poster">${posterHtml(it.poster_w154, it.title)}</div>
+                <div class="shelf-title ltr">${esc(it.title)}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : '';
+
+        return `
+          ${statsHtml}
+          <div class="section-head">
+            <h2 class="section-title"><span class="dot"></span>أكمل المشاهدة</h2>
+            <span class="section-count">${upNext.length}</span>
+          </div>
+          ${upNextHtml}
+          ${upcomingHtml}
+          ${moviesHtml}
+        `;
+      }
+
+      function renderLibrary() {
+        let items = (state.library.me || []).slice();
+        if (state.libFilterType !== 'all') items = items.filter((x) => x.type === state.libFilterType);
+        if (state.libFilterStatus !== 'all') items = items.filter((x) => x.list_status === state.libFilterStatus);
+
+        if (state.libSort === 'title') {
+          items.sort((a, b) => a.title.localeCompare(b.title));
+        } else if (state.libSort === 'rating') {
+          items.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+        } else if (state.libSort === 'remaining') {
+          items.sort((a, b) => (b.remaining_count || 0) - (a.remaining_count || 0));
+        } else {
+          items.sort((a, b) => (a.updated_at < b.updated_at ? 1 : (a.updated_at > b.updated_at ? -1 : 0)));
+        }
+
+        const controls = `
+          <div class="segmented">
+            <button type="button" class="seg-btn ${state.libFilterType === 'all' ? 'active' : ''}" data-lib-type="all">الكل</button>
+            <button type="button" class="seg-btn ${state.libFilterType === 'tv' ? 'active' : ''}" data-lib-type="tv">مسلسلات</button>
+            <button type="button" class="seg-btn ${state.libFilterType === 'movie' ? 'active' : ''}" data-lib-type="movie">أفلام</button>
+          </div>
+          <div class="chips-row">
+            <button type="button" class="chip ${state.libFilterStatus === 'all' ? 'active' : ''}" data-lib-status="all">الكل</button>
+            <button type="button" class="chip ${state.libFilterStatus === 'watching' ? 'active' : ''}" data-lib-status="watching">أتابعه</button>
+            <button type="button" class="chip ${state.libFilterStatus === 'planned' ? 'active' : ''}" data-lib-status="planned">في الانتظار</button>
+            <button type="button" class="chip ${state.libFilterStatus === 'completed' ? 'active' : ''}" data-lib-status="completed">مكتمل</button>
+            <button type="button" class="chip ${state.libFilterStatus === 'dropped' ? 'active' : ''}" data-lib-status="dropped">متوقف</button>
+            <select class="sort-select" id="libSortSelect" aria-label="ترتيب">
+              <option value="recent" ${state.libSort === 'recent' ? 'selected' : ''}>الأحدث</option>
+              <option value="title" ${state.libSort === 'title' ? 'selected' : ''}>الأبجدي</option>
+              <option value="rating" ${state.libSort === 'rating' ? 'selected' : ''}>التقييم</option>
+              <option value="remaining" ${state.libSort === 'remaining' ? 'selected' : ''}>المتبقي</option>
+            </select>
+          </div>
+        `;
+
+        if (items.length === 0) {
+          return `${controls}
+            <div class="empty-state">
+              <div class="em-icon">🗂️</div>
+              <h3>لا توجد أعمال مطابقة</h3>
+              <p>غيّر الفلتر أو ابحث لإضافة مسلسل أو فيلم جديد.</p>
+              <button type="button" class="btn-ghost" data-go-tab="search">الذهاب للبحث</button>
+            </div>
+          `;
+        }
+
+        return `${controls}
+          <div class="poster-grid">
+            ${items.map((it) => {
+              const pct = it.total_aired_episodes > 0 ? Math.min(100, Math.round((it.watched_count / it.total_aired_episodes) * 100)) : 0;
+              const footText = it.type === 'movie'
+                ? (it.list_status === 'completed' ? 'تمت المشاهدة' : (it.days_until_next > 0 ? `بعد ${it.days_until_next} يوم` : STATUS_SHORT[it.list_status]))
+                : `${it.watched_count}/${it.total_aired_episodes}`;
+              return `
+                <div class="grid-card" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
+                  <div class="grid-poster">
+                    ${posterHtml(it.poster_w342 || it.poster_w154, it.title)}
+                    <span class="badge-top-right">${it.type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
+                    ${it.rating ? `<span class="badge-top-left ltr">★ ${esc(it.rating)}</span>` : ''}
+                    <div class="grid-overlay-meta">
+                      <div class="grid-title ltr">${esc(it.title)}</div>
+                    </div>
+                  </div>
+                  <div class="grid-foot">
+                    <div class="grid-status-line">
+                      <span>${esc(STATUS_SHORT[it.list_status] || '')}</span>
+                      <span class="ltr">${esc(footText)}</span>
+                    </div>
+                    <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function renderShared() {
+        const pCode = partnerKey();
+        const pName = userLabel(pCode);
+        const meName = userLabel(state.cfg?.user);
+
+        const tabs = `
+          <div class="segmented">
+            <button type="button" class="seg-btn ${state.sharedSubTab === 'shared' ? 'active' : ''}" data-shared-sub="shared">مشترك بيننا (${(state.library.shared || []).length})</button>
+            <button type="button" class="seg-btn ${state.sharedSubTab === 'partner' ? 'active' : ''}" data-shared-sub="partner">مكتبة ${esc(pName)} (${(state.library.partner_items || []).length})</button>
+          </div>
+        `;
+
+        if (state.sharedSubTab === 'shared') {
+          const list = state.library.shared || [];
+          if (list.length === 0) {
+            return `${tabs}
+              <div class="empty-state">
+                <div class="em-icon">💜</div>
+                <h3>لا توجد أعمال مشتركة بعد</h3>
+                <p>أضف نفس المسلسل أو الفيلم الموجود في مكتبة ${esc(pName)} لتظهر هنا مقارنة تقدمكما معاً.</p>
+                <button type="button" class="btn-ghost" data-shared-sub="partner">تصفّح مكتبة ${esc(pName)}</button>
+              </div>
+            `;
+          }
+
+          return `${tabs}
+            <div class="card-list">
+              ${list.map((s) => {
+                const total = Math.max(1, s.total_aired_episodes || 1);
+                const mePct = Math.min(100, Math.round(((s.me_watched || 0) / total) * 100));
+                const pPct = Math.min(100, Math.round(((s.partner_watched || 0) / total) * 100));
+                const diff = (s.me_watched || 0) - (s.partner_watched || 0);
+                const lead = leadText(diff, pCode);
+                const meLbl = s.type === 'movie'
+                  ? (s.me_watched ? 'شاهدته' : STATUS_SHORT[s.me_status])
+                  : (s.me_next || `${s.me_watched}/${s.total_aired_episodes}`);
+                const pLbl = s.type === 'movie'
+                  ? (s.partner_watched ? 'مشاهد' : STATUS_SHORT[s.partner_status])
+                  : (s.partner_next || `${s.partner_watched}/${s.total_aired_episodes}`);
+                return `
+                  <div class="glass-card" style="cursor:pointer;" data-open-detail="${s.tmdb_id}" data-type="${s.type}">
+                    <div class="upnext-row" style="align-items:flex-start;">
+                      <div class="poster-sm">${posterHtml(s.poster_w154, s.title)}</div>
+                      <div class="upnext-info">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                          <div class="media-title ltr" style="flex:1;">${esc(s.title)}</div>
+                          <span class="sync-pill ${lead.cls}">${esc(lead.text)}</span>
+                        </div>
+                        <div class="shared-bars">
+                          <div class="shared-bar-item">
+                            <span class="shared-who">${esc(meName)}</span>
+                            <div class="prog-track"><div class="prog-fill" style="width:${mePct}%"></div></div>
+                            <span class="prog-label ltr">${esc(meLbl)}${s.me_rating ? ` ★${esc(s.me_rating)}` : ''}</span>
+                          </div>
+                          <div class="shared-bar-item">
+                            <span class="shared-who">${esc(pName)}</span>
+                            <div class="prog-track"><div class="prog-fill partner" style="width:${pPct}%"></div></div>
+                            <span class="prog-label ltr">${esc(pLbl)}${s.partner_rating ? ` ★${esc(s.partner_rating)}` : ''}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        // Partner full library view
+        let pItems = (state.library.partner_items || []).slice();
+        if (state.partnerFilterStatus !== 'all') {
+          pItems = pItems.filter((x) => x.list_status === state.partnerFilterStatus);
+        }
+
+        const pFilters = `
+          <div class="chips-row">
+            <button type="button" class="chip ${state.partnerFilterStatus === 'all' ? 'active' : ''}" data-p-status="all">الكل</button>
+            <button type="button" class="chip ${state.partnerFilterStatus === 'watching' ? 'active' : ''}" data-p-status="watching">تتابعها / يتابعها</button>
+            <button type="button" class="chip ${state.partnerFilterStatus === 'planned' ? 'active' : ''}" data-p-status="planned">في الانتظار</button>
+            <button type="button" class="chip ${state.partnerFilterStatus === 'completed' ? 'active' : ''}" data-p-status="completed">مكتملة</button>
+            <button type="button" class="chip ${state.partnerFilterStatus === 'dropped' ? 'active' : ''}" data-p-status="dropped">متوقفة</button>
+          </div>
+        `;
+
+        if (pItems.length === 0) {
+          return `${tabs}${pFilters}
+            <div class="empty-state">
+              <div class="em-icon">✨</div>
+              <h3>لا توجد عناصر في مكتبة ${esc(pName)} هنا</h3>
+              <p>جرّب اختيار تصنيف آخر أو اسحب للمزامنة.</p>
+            </div>
+          `;
+        }
+
+        return `${tabs}${pFilters}
+          <div class="poster-grid">
+            ${pItems.map((it) => {
+              const mine = inMyLibrary(it.tmdb_id, it.type);
+              const k = itemKey(it.type, it.tmdb_id);
+              const busy = state.busyKeys.has(k);
+              const pct = it.total_aired_episodes > 0 ? Math.min(100, Math.round((it.watched_count / it.total_aired_episodes) * 100)) : 0;
+              return `
+                <div class="grid-card" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
+                  <div class="grid-poster">
+                    ${posterHtml(it.poster_w342 || it.poster_w154, it.title)}
+                    <span class="badge-top-right">${it.type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
+                    ${it.rating ? `<span class="badge-top-left ltr">★ ${esc(it.rating)}</span>` : ''}
+                    <div class="grid-overlay-meta">
+                      <div class="grid-title ltr">${esc(it.title)}</div>
+                    </div>
+                  </div>
+                  <div class="grid-foot">
+                    <div class="grid-status-line">
+                      <span>${esc(STATUS_SHORT[it.list_status] || '')}</span>
+                      <span class="ltr">${it.type === 'movie' ? (it.watched_count ? '✓' : '—') : `${it.watched_count}/${it.total_aired_episodes}`}</span>
+                    </div>
+                    <div class="prog-track"><div class="prog-fill partner" style="width:${pct}%"></div></div>
+                    ${mine
+                      ? `<div style="font-size:11px;color:#6EE7B7;text-align:center;font-weight:700;">موجود في مكتبتك ✓</div>`
+                      : `<button type="button" class="mini-add-btn" data-quick-add="${it.tmdb_id}" data-type="${it.type}" ${busy ? 'disabled' : ''}>${busy ? 'جاري الإضافة...' : '+ أضف لمكتبتي'}</button>`
+                    }
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function renderSearch() {
+        const bar = `
+          <form id="searchForm" class="search-bar" autocomplete="off">
+            <div class="search-input-wrap">
+              <input id="searchInput" dir="auto" type="search" placeholder="ابحث باسم مسلسل أو فيلم (مثل Severance)..." value="${esc(state.searchQuery)}">
+              ${state.searchQuery ? `<button type="button" class="search-clear" id="searchClearBtn" aria-label="مسح">×</button>` : ''}
+            </div>
+            <button type="submit" class="search-go" ${state.searchBusy ? 'disabled' : ''}>${state.searchBusy ? '...' : 'بحث'}</button>
+          </form>
+          <div class="chips-row">
+            <button type="button" class="chip ${state.searchType === 'multi' ? 'active' : ''}" data-s-type="multi">الكل</button>
+            <button type="button" class="chip ${state.searchType === 'tv' ? 'active' : ''}" data-s-type="tv">مسلسلات</button>
+            <button type="button" class="chip ${state.searchType === 'movie' ? 'active' : ''}" data-s-type="movie">أفلام</button>
+          </div>
+        `;
+
+        if (state.searchBusy) {
+          return `${bar}<div class="loader-box"><div class="spinner-ring"></div>جاري البحث في TMDB...</div>`;
+        }
+
+        if (!state.searchDone) {
+          return `${bar}
+            <div class="empty-state">
+              <div class="em-icon">🔎</div>
+              <h3>ابحث عن مسلسلاتك وأفلامك</h3>
+              <p>اكتب الاسم بالإنجليزي للحصول على أدق النتائج من قاعدة بيانات TMDB.</p>
+            </div>
+          `;
+        }
+
+        if (state.searchResults.length === 0) {
+          return `${bar}
+            <div class="empty-state">
+              <div class="em-icon">😕</div>
+              <h3>ما لقينا نتائج</h3>
+              <p>تأكد من الإملاء أو جرّب البحث بكلمة أقصر.</p>
+            </div>
+          `;
+        }
+
+        return `${bar}
+          <div class="card-list">
+            ${state.searchResults.map((r) => {
+              const mine = inMyLibrary(r.tmdb_id, r.type);
+              const k = itemKey(r.type, r.tmdb_id);
+              const busy = state.busyKeys.has(k);
+              return `
+                <div class="glass-card">
+                  <div class="upnext-row">
+                    <div class="poster-sm" data-open-detail="${r.tmdb_id}" data-type="${r.type}">
+                      ${posterHtml(r.poster_w154, r.title)}
+                    </div>
+                    <div class="upnext-info" data-open-detail="${r.tmdb_id}" data-type="${r.type}">
+                      <div class="media-title ltr">${esc(r.title)}</div>
+                      <div class="upnext-meta">
+                        <span>${r.type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
+                        ${r.year ? `<span class="ltr">${esc(r.year)}</span>` : ''}
+                      </div>
+                      ${r.overview ? `<div class="search-result-desc ltr">${esc(r.overview)}</div>` : ''}
+                    </div>
+                    ${mine
+                      ? `<button type="button" class="add-pill in-lib" data-open-detail="${r.tmdb_id}" data-type="${r.type}">في مكتبتك ✓</button>`
+                      : `<button type="button" class="add-pill" data-quick-add="${r.tmdb_id}" data-type="${r.type}" ${busy ? 'disabled' : ''}>${busy ? '...' : '+ أضف'}</button>`
+                    }
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // =====================================================================
+      // Actions (Mutations)
+      // =====================================================================
+      async function runSearch() {
+        const input = $('#searchInput');
+        const q = (input ? input.value : state.searchQuery).trim();
+        state.searchQuery = q;
+        if (!q) return;
+        state.searchBusy = true;
+        state.searchDone = true;
+        renderCurrentView();
+        try {
+          const data = await apiCall('search', { query: q, type: state.searchType });
+          state.searchResults = Array.isArray(data.results) ? data.results : [];
+        } catch (err) {
+          showToast(err.message || 'فشل البحث', 'err');
+        } finally {
+          state.searchBusy = false;
+          renderCurrentView();
+        }
+      }
+
+      async function quickAddItem(tmdbId, type, status = 'planned') {
+        const k = itemKey(type, tmdbId);
+        if (state.busyKeys.has(k)) return;
+        state.busyKeys.add(k);
+        renderCurrentView();
+        if (state.detail) renderDetailModal();
+        try {
+          showToast('جاري إضافة العمل وجلب الحلقات...', 'info');
+          const data = await apiCall('add', { tmdb_id: Number(tmdbId), type, list_status: status }, null, 45000);
+          if (data.item) upsertMyItemLocal(data.item);
+          haptic();
+          showToast('تمت الإضافة إلى مكتبتك ✓', 'ok');
+          if (state.detail && state.detail.tmdb_id === Number(tmdbId) && state.detail.type === type) {
+            state.detail.me = Object.assign({}, state.detail.me, {
+              in_library: true,
+              list_status: data.item?.list_status || status,
+              rating: data.item?.rating || ''
+            });
+          }
+        } catch (err) {
+          showToast(err.message || 'تعذّرت الإضافة', 'err');
+        } finally {
+          state.busyKeys.delete(k);
+          renderCurrentView();
+          if (state.detail) renderDetailModal();
+        }
+      }
+
+      async function quickWatchNext(tmdbId, season, episode) {
+        const k = itemKey('tv', tmdbId);
+        if (state.busyKeys.has(k)) return;
+        state.busyKeys.add(k);
+        haptic();
+        renderCurrentView();
+        try {
+          const data = await apiCall('mark_watched', {
+            tmdb_id: Number(tmdbId),
+            type: 'tv',
+            season: Number(season),
+            episode: Number(episode)
+          });
+          if (data.item) upsertMyItemLocal(data.item);
+          showToast(`تم تسجيل S${pad2(season)}E${pad2(episode)} ✓`, 'ok');
+        } catch (err) {
+          showToast(err.message || 'تعذّر الحفظ', 'err');
+        } finally {
+          state.busyKeys.delete(k);
+          renderCurrentView();
+        }
+      }
+
+      // =====================================================================
+      // Show / Movie Detail Modal
+      // =====================================================================
+      async function openDetail(tmdbId, type) {
+        document.body.classList.add('modal-open');
+        state.detailConfirmDelete = false;
+        state.detail = { loading: true, tmdb_id: Number(tmdbId), type };
+        renderDetailModal();
+        try {
+          const data = await apiCall('get_show_details', { tmdb_id: Number(tmdbId), type }, null, 40000);
+          state.detail = data;
+          if (type === 'tv' && Array.isArray(data.seasons) && data.seasons.length > 0) {
+            // Auto-select the first season with an unwatched aired episode
+            let pick = data.seasons[0].season;
+            for (const s of data.seasons) {
+              if (s.episodes.some((ep) => ep.is_aired && !ep.watched_by_me)) {
+                pick = s.season;
+                break;
+              }
+            }
+            state.detailSeason = pick;
+          }
+          renderDetailModal();
+        } catch (err) {
+          closeModal();
+          showToast(err.message || 'تعذّر جلب التفاصيل', 'err');
+        }
+      }
+
+      function renderDetailModal() {
+        const root = $('#modalRoot');
+        if (!root || !state.detail) return;
+
+        if (state.detail.loading) {
+          root.innerHTML = `
+            <div class="modal-backdrop" data-close-modal="1">
+              <div class="modal-sheet">
+                <div class="sheet-handle"></div>
+                <button type="button" class="modal-close" data-close-modal="1">×</button>
+                <div class="loader-box" style="padding:70px 20px;">
+                  <div class="spinner-ring"></div>
+                  جاري جلب التفاصيل والحلقات...
+                </div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const d = state.detail;
+        const pCode = partnerKey();
+        const pName = userLabel(pCode);
+        const k = itemKey(d.type, d.tmdb_id);
+        const busy = state.busyKeys.has(k);
+        const poster = d.poster_w342 || d.poster_w154;
+
+        let partnerBadge = '';
+        if (d.partner && d.partner.in_library) {
+          partnerBadge = `<span class="meta-pill partner">${esc(pName)}: ${esc(STATUS_SHORT[d.partner.list_status] || '')}${d.partner.rating ? ` · ★${esc(d.partner.rating)}` : ''}</span>`;
+        }
+
+        let controlsHtml = '';
+        if (!d.me || !d.me.in_library) {
+          controlsHtml = `
+            <div class="sub-label">أضف العمل إلى مكتبتك</div>
+            <div class="detail-actions">
+              <button type="button" class="btn-primary" data-detail-add="watching" ${busy ? 'disabled' : ''}>أتابعه حالياً</button>
+              <button type="button" class="btn-ghost" data-detail-add="planned" ${busy ? 'disabled' : ''}>في الانتظار</button>
+              <button type="button" class="btn-ghost" data-detail-add="completed" ${busy ? 'disabled' : ''}>مكتمل</button>
+            </div>
+          `;
+        } else {
+          const curStatus = d.me.list_status;
+          const curRating = d.me.rating !== '' && d.me.rating !== null && typeof d.me.rating !== 'undefined' ? Number(d.me.rating) : 0;
+          controlsHtml = `
+            <div class="sub-label">حالة المشاهدة</div>
+            <div class="chips-row" style="margin-bottom:4px;">
+              ${['watching', 'planned', 'completed', 'dropped'].map((st) => `
+                <button type="button" class="chip ${curStatus === st ? 'active' : ''}" data-detail-status="${st}" ${busy ? 'disabled' : ''}>${esc(STATUS_AR[st])}</button>
+              `).join('')}
+            </div>
+
+            <div class="sub-label">تقييمك الشخصي (اختياري)</div>
+            <div class="rating-row">
+              <button type="button" class="rate-chip ${!curRating ? 'active' : ''}" data-detail-rate="" style="padding:0 10px;" ${busy ? 'disabled' : ''}>بدون</button>
+              ${[1,2,3,4,5,6,7,8,9,10].map((n) => `
+                <button type="button" class="rate-chip ${curRating === n ? 'active' : ''}" data-detail-rate="${n}" ${busy ? 'disabled' : ''}>${n}</button>
+              `).join('')}
+            </div>
+
+            <div class="detail-actions">
+              <button type="button" class="btn-ghost" id="detailRefreshBtn" ${busy ? 'disabled' : ''}>↻ تحديث من TMDB</button>
+              ${state.detailConfirmDelete
+                ? `<button type="button" class="btn-danger" id="detailDeleteConfirmBtn" ${busy ? 'disabled' : ''}>تأكيد الحذف النهائي</button>`
+                : `<button type="button" class="btn-danger" id="detailDeleteAskBtn" ${busy ? 'disabled' : ''}>حذف من مكتبتي</button>`
+              }
+            </div>
+          `;
+        }
+
+        let mediaContentHtml = '';
+        if (d.type === 'movie') {
+          if (d.me && d.me.in_library) {
+            const watched = Boolean(d.me.watched);
+            mediaContentHtml = `
+              <div style="margin-top:16px;">
+                <button type="button" class="${watched ? 'btn-ghost' : 'btn-primary'}" style="width:100%;" id="movieWatchToggleBtn" ${busy ? 'disabled' : ''}>
+                  ${watched ? '✓ تمّت مشاهدة الفيلم (اضغط للإلغاء)' : '✓ تحديد الفيلم كمشاهد'}
+                </button>
+              </div>
+            `;
+          }
+        } else if (Array.isArray(d.seasons) && d.seasons.length > 0) {
+          const activeSeasonObj = d.seasons.find((s) => s.season === state.detailSeason) || d.seasons[0];
+          const airedEps = activeSeasonObj.episodes.filter((e) => e.is_aired);
+          const watchedAired = airedEps.filter((e) => e.watched_by_me).length;
+          const allWatched = airedEps.length > 0 && watchedAired >= airedEps.length;
+
+          mediaContentHtml = `
+            <div class="sub-label" style="margin-top:18px;">المواسم</div>
+            <div class="chips-row">
+              ${d.seasons.map((s) => `
+                <button type="button" class="chip ltr ${s.season === activeSeasonObj.season ? 'active' : ''}" data-detail-season="${s.season}">Season ${s.season}</button>
+              `).join('')}
+            </div>
+
+            <div class="ep-header">
+              <span style="font-size:12.5px;color:var(--text-sec);font-weight:600;">
+                الحلقات المتاحة: <span class="ltr">${watchedAired}/${airedEps.length}</span>
+              </span>
+              ${d.me && d.me.in_library && airedEps.length > 0 ? `
+                <button type="button" class="btn-ghost" style="padding:6px 11px;font-size:12px;" data-mark-season="${activeSeasonObj.season}" data-watched="${allWatched ? '0' : '1'}" ${busy ? 'disabled' : ''}>
+                  ${allWatched ? 'إلغاء الموسم' : '✓ تحديد الموسم كاملاً'}
+                </button>
+              ` : ''}
+            </div>
+
+            <div>
+              ${activeSeasonObj.episodes.map((ep) => `
+                <div class="ep-row ${ep.watched_by_me ? 'watched' : ''}">
+                  <span class="ep-num ltr">E${pad2(ep.episode)}</span>
+                  <div class="ep-main">
+                    <div class="ep-main-title ltr">${esc(ep.name || 'Episode ' + ep.episode)}</div>
+                    <div class="ep-main-sub">
+                      ${ep.air_date ? `<span class="ltr">${esc(ep.air_date)}</span>` : '<span>بدون تاريخ</span>'}
+                      ${!ep.is_aired ? `<span class="future-tag">لم تُعرض بعد</span>` : ''}
+                      ${ep.watched_by_partner ? `<span class="partner-dot">${esc(watchedByPartnerLabel(pCode))}</span>` : ''}
+                    </div>
+                  </div>
+                  ${d.me && d.me.in_library ? `
+                    <button type="button" class="check-btn ${ep.watched_by_me ? 'done' : ''}" style="width:36px;height:36px;" data-toggle-ep="${ep.episode}" data-season="${ep.season}" data-is-watched="${ep.watched_by_me ? '1' : '0'}" ${busy ? 'disabled' : ''} aria-label="تبديل مشاهدة الحلقة">
+                      ${checkSvg()}
+                    </button>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        root.innerHTML = `
+          <div class="modal-backdrop" data-close-modal="1">
+            <div class="modal-sheet" role="dialog" aria-modal="true">
+              <div class="sheet-handle"></div>
+              <button type="button" class="modal-close" data-close-modal="1" aria-label="إغلاق">×</button>
+              <div class="detail-hero">
+                ${poster ? `<div class="detail-hero-bg" style="background-image:url('${esc(poster)}')"></div>` : ''}
+                <div class="detail-top">
+                  <div class="poster-lg">${posterHtml(poster, d.title)}</div>
+                  <div class="detail-info">
+                    <h2 class="detail-title ltr">${esc(d.title)}</h2>
+                    <div class="detail-meta">
+                      <span class="meta-pill">${d.type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
+                      ${d.release_date ? `<span class="meta-pill ltr">${esc(d.release_date.slice(0, 4))}</span>` : ''}
+                      ${d.status ? `<span class="meta-pill ltr">${esc(d.status)}</span>` : ''}
+                      ${d.type === 'tv' ? `<span class="meta-pill">${d.total_seasons} مواسم · ${d.total_aired_episodes} حلقة</span>` : ''}
+                      ${partnerBadge}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="detail-body">
+                ${controlsHtml}
+                ${mediaContentHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // =====================================================================
+      // Settings Modal
+      // =====================================================================
+      function openSettings() {
+        document.body.classList.add('modal-open');
+        state.detail = null;
+        state.settingsConfirmLogout = false;
+        renderSettingsModal();
+      }
+
+      function renderSettingsModal() {
+        const root = $('#modalRoot');
+        if (!root) return;
+        const me = state.library.me || [];
+        const tvCount = me.filter((x) => x.type === 'tv').length;
+        const mvCount = me.filter((x) => x.type === 'movie').length;
+        const epTotal = me.filter((x) => x.type === 'tv').reduce((s, x) => s + (x.watched_count || 0), 0);
+
+        root.innerHTML = `
+          <div class="modal-backdrop" data-close-modal="1">
+            <div class="modal-sheet" role="dialog" aria-modal="true">
+              <div class="sheet-handle"></div>
+              <button type="button" class="modal-close" data-close-modal="1" aria-label="إغلاق">×</button>
+              <div style="padding:18px 18px 0;">
+                <h2 style="margin:0 0 14px;font-size:19px;">الإعدادات</h2>
+
+                <div class="glass-card" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                  <div>
+                    <div style="font-size:15px;font-weight:700;">حساب ${esc(userLabel(state.cfg?.user))}</div>
+                    <div style="font-size:12px;color:var(--text-sec);margin-top:3px;">
+                      آخر مزامنة: ${esc(state.library.synced_at || '—')} · تاريخ الخادم: <span class="ltr">${esc(state.library.server_date || '—')}</span>
+                    </div>
+                  </div>
+                  <span class="user-chip ltr">v${APP_VERSION}</span>
+                </div>
+
+                <div class="sub-label">إحصائيات مكتبتي</div>
+                <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px;">
+                  <div class="stat-card"><div class="stat-num">${tvCount}</div><div class="stat-label">مسلسل</div></div>
+                  <div class="stat-card"><div class="stat-num">${mvCount}</div><div class="stat-label">فيلم</div></div>
+                  <div class="stat-card"><div class="stat-num">${epTotal}</div><div class="stat-label">حلقة مشاهدة</div></div>
+                </div>
+
+                <div class="sub-label">طابع الألوان الداكن</div>
+                <div class="theme-grid">
+                  <button type="button" class="theme-opt ${state.theme === 'velvet' ? 'active' : ''}" data-set-theme="velvet">
+                    <div class="swatch" style="background:linear-gradient(135deg,#C2255C,#7C3AED);"></div>
+                    مخملي (مزيج)
+                  </button>
+                  <button type="button" class="theme-opt ${state.theme === 'burgundy' ? 'active' : ''}" data-set-theme="burgundy">
+                    <div class="swatch" style="background:linear-gradient(135deg,#E11D5F,#6B1136);"></div>
+                    عنابي داكن
+                  </button>
+                  <button type="button" class="theme-opt ${state.theme === 'midnight' ? 'active' : ''}" data-set-theme="midnight">
+                    <div class="swatch" style="background:linear-gradient(135deg,#8B5CF6,#B81D7A);"></div>
+                    بنفسجي ليلي
+                  </button>
+                </div>
+
+                <div class="setup-note" style="margin-top:16px;">
+                  <b>تثبيت التطبيق على الشاشة الرئيسية:</b><br>
+                  • <b>Samsung / Android:</b> من Chrome اضغط القائمة (⋮) ثم <i>تثبيت التطبيق / إضافة إلى الشاشة الرئيسية</i>.<br>
+                  • <b>iPhone (Safari):</b> اضغط زر المشاركة ثم <i>إضافة إلى الصفحة الرئيسية</i>، وسجّلي الدخول من الأيقونة.
+                </div>
+
+                <div class="detail-actions" style="margin-top:16px;">
+                  <button type="button" class="btn-ghost" id="hardReloadBtn">↻ تحديث التطبيق ومسح الكاش</button>
+                  ${state.settingsConfirmLogout
+                    ? `<button type="button" class="btn-danger" id="logoutConfirmBtn">تأكيد تسجيل الخروج</button>`
+                    : `<button type="button" class="btn-danger" id="logoutAskBtn">تغيير الحساب / خروج</button>`
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function closeModal() {
+        document.body.classList.remove('modal-open');
+        state.detail = null;
+        state.detailConfirmDelete = false;
+        state.settingsConfirmLogout = false;
+        const root = $('#modalRoot');
+        if (root) root.innerHTML = '';
+      }
+
+      // =====================================================================
+      // Boot & Event Delegation
+      // =====================================================================
+      function showSetup() {
+        $('#appShell').classList.add('hidden');
+        $('#setupScreen').classList.remove('hidden');
+        closeModal();
+      }
+
+      function showApp() {
+        $('#setupScreen').classList.add('hidden');
+        $('#appShell').classList.remove('hidden');
+        $('#userChip').textContent = userLabel(state.cfg.user);
+        renderCurrentView();
+      }
+
+      function bindGlobalEvents() {
+        // Setup screen user picker
+        $$('.user-pick').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.setupPickedUser = btn.dataset.pickUser;
+            $$('.user-pick').forEach((b) => b.classList.toggle('active', b === btn));
+          });
+        });
+
+        // Password toggle eyes
+        $$('[data-toggle-pw]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const inp = document.getElementById(btn.dataset.togglePw);
+            if (!inp) return;
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+          });
+        });
+
+        // Setup form submit
+        $('#setupForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const errBox = $('#setupErr');
+          const submitBtn = $('#setupSubmitBtn');
+          errBox.classList.add('hidden');
+
+          const apiUrl = $('#cfgUrl').value.trim();
+          const token = $('#cfgToken').value.trim();
+          const pin = $('#cfgPin').value.trim();
+          const user = state.setupPickedUser;
+
+          if (!apiUrl.startsWith('https://')) {
+            errBox.textContent = 'الرابط يجب أن يبدأ بـ https://';
+            errBox.classList.remove('hidden');
+            return;
+          }
+
+          const candidate = { apiUrl, token, user, pin };
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'جاري التحقق من الاتصال...';
+          try {
+            const pingRes = await apiCall('ping', {}, candidate);
+            saveCfg(candidate);
+            state.library.backend_version = pingRes.version || '';
+            state.library.server_date = pingRes.server_date || '';
+            showToast(`أهلاً ${userLabel(user)}! تم الاتصال بنجاح`, 'ok');
+            showApp();
+            await syncLibrary(true);
+          } catch (err) {
+            errBox.textContent = err.message || 'فشل الاتصال. تأكد من الرابط ورمز التطبيق والـ PIN.';
+            errBox.classList.remove('hidden');
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'دخول واختبار الاتصال';
+          }
+        });
+
+        // Topbar
+        $('#refreshBtn').addEventListener('click', () => syncLibrary(false));
+        $('#bannerRetryBtn').addEventListener('click', () => syncLibrary(false));
+        $('#settingsBtn').addEventListener('click', openSettings);
+
+        // Bottom nav
+        $$('.nav-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.tab = btn.dataset.tab;
+            renderCurrentView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        // Clean fallback for broken TMDB posters (no inline onerror needed)
+        document.addEventListener('error', (e) => {
+          const img = e.target;
+          if (img && img.tagName === 'IMG' && img.hasAttribute('data-ph')) {
+            const ph = document.createElement('span');
+            ph.className = 'poster-ph';
+            ph.textContent = img.getAttribute('data-ph') || 'L';
+            if (img.parentNode) img.parentNode.replaceChild(ph, img);
+          }
+        }, true);
+
+        // Keyboard Escape closes modal
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && $('#modalRoot').innerHTML) closeModal();
+        });
+
+        // Delegated clicks inside main & modalRoot
+        document.addEventListener('click', async (e) => {
+          const target = e.target;
+
+          // Close modal
+          const closeEl = target.closest('[data-close-modal]');
+          if (closeEl && (target === closeEl || closeEl.classList.contains('modal-close'))) {
+            closeModal();
+            return;
+          }
+
+          // Go tab shortcut
+          const goTab = target.closest('[data-go-tab]');
+          if (goTab) {
+            state.tab = goTab.dataset.goTab;
+            renderCurrentView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+
+          // Quick mark next episode watched (Home)
+          const qWatch = target.closest('[data-quick-watch]');
+          if (qWatch) {
+            e.stopPropagation();
+            await quickWatchNext(qWatch.dataset.quickWatch, qWatch.dataset.season, qWatch.dataset.episode);
+            return;
+          }
+
+          // Quick add item (Search or Partner)
+          const qAdd = target.closest('[data-quick-add]');
+          if (qAdd) {
+            e.stopPropagation();
+            await quickAddItem(qAdd.dataset.quickAdd, qAdd.dataset.type, 'planned');
+            return;
+          }
+
+          // Open details
+          const openDet = target.closest('[data-open-detail]');
+          if (openDet) {
+            await openDetail(openDet.dataset.openDetail, openDet.dataset.type);
+            return;
+          }
+
+          // Library filters
+          const libType = target.closest('[data-lib-type]');
+          if (libType) {
+            state.libFilterType = libType.dataset.libType;
+            renderCurrentView();
+            return;
+          }
+          const libStatus = target.closest('[data-lib-status]');
+          if (libStatus) {
+            state.libFilterStatus = libStatus.dataset.libStatus;
+            renderCurrentView();
+            return;
+          }
+
+          // Shared sub tabs & partner status
+          const shSub = target.closest('[data-shared-sub]');
+          if (shSub) {
+            state.sharedSubTab = shSub.dataset.sharedSub;
+            renderCurrentView();
+            return;
+          }
+          const pSt = target.closest('[data-p-status]');
+          if (pSt) {
+            state.partnerFilterStatus = pSt.dataset.pStatus;
+            renderCurrentView();
+            return;
+          }
+
+          // Search type filter & clear
+          const sType = target.closest('[data-s-type]');
+          if (sType) {
+            state.searchType = sType.dataset.sType;
+            if (state.searchQuery.trim()) await runSearch();
+            else renderCurrentView();
+            return;
+          }
+          if (target.closest('#searchClearBtn')) {
+            state.searchQuery = '';
+            state.searchResults = [];
+            state.searchDone = false;
+            renderCurrentView();
+            const inp = $('#searchInput');
+            if (inp) inp.focus();
+            return;
+          }
+
+          // Theme selector
+          const themeBtn = target.closest('[data-set-theme]');
+          if (themeBtn) {
+            applyTheme(themeBtn.dataset.setTheme);
+            renderSettingsModal();
+            showToast('تم تغيير طابع الألوان', 'ok');
+            return;
+          }
+
+          // Hard reload / clear cache (keeps login!)
+          if (target.closest('#hardReloadBtn')) {
+            try {
+              localStorage.removeItem(STORE_CACHE);
+              if ('caches' in window) {
+                const keys = await caches.keys();
+                await Promise.all(keys.map((k) => caches.delete(k)));
+              }
+              if ('serviceWorker' in navigator) {
+                const regs = await navigator.serviceWorker.getRegistrations();
+                await Promise.all(regs.map((r) => r.unregister()));
+              }
+            } catch (_) {}
+            window.location.reload();
+            return;
+          }
+
+          // Logout (2-step confirm)
+          if (target.closest('#logoutAskBtn')) {
+            state.settingsConfirmLogout = true;
+            renderSettingsModal();
+            return;
+          }
+          if (target.closest('#logoutConfirmBtn')) {
+            try {
+              localStorage.removeItem(STORE_CFG);
+              localStorage.removeItem(STORE_CACHE);
+            } catch (_) {}
+            state.cfg = null;
+            state.library = { user: '', partner: '', server_date: '', synced_at: '', backend_version: '', me: [], partner_items: [], shared: [] };
+            showSetup();
+            return;
+          }
+
+          // ---------------- Detail Modal Actions ----------------
+          const d = state.detail;
+          if (!d || d.loading) return;
+          const k = itemKey(d.type, d.tmdb_id);
+
+          const addBtn = target.closest('[data-detail-add]');
+          if (addBtn) {
+            await quickAddItem(d.tmdb_id, d.type, addBtn.dataset.detailAdd);
+            if (d.type === 'movie' && addBtn.dataset.detailAdd === 'completed') {
+              d.me.watched = true;
+              renderDetailModal();
+            }
+            return;
+          }
+
+          const stBtn = target.closest('[data-detail-status]');
+          if (stBtn && !state.busyKeys.has(k)) {
+            const newSt = stBtn.dataset.detailStatus;
+            state.busyKeys.add(k);
+            renderDetailModal();
+            try {
+              const res = await apiCall('update_item', { tmdb_id: d.tmdb_id, type: d.type, list_status: newSt });
+              d.me.list_status = newSt;
+              if (d.type === 'movie') {
+                if (newSt === 'completed') d.me.watched = true;
+                else if (newSt === 'planned') d.me.watched = false;
+              }
+              if (res.item) upsertMyItemLocal(res.item);
+              showToast('تم تحديث الحالة', 'ok');
+            } catch (err) {
+              showToast(err.message || 'تعذّر التحديث', 'err');
+            } finally {
+              state.busyKeys.delete(k);
+              renderDetailModal();
+              renderCurrentView();
+            }
+            return;
+          }
+
+          const rateBtn = target.closest('[data-detail-rate]');
+          if (rateBtn && !state.busyKeys.has(k)) {
+            const raw = rateBtn.dataset.detailRate;
+            const val = raw === '' ? '' : Number(raw);
+            state.busyKeys.add(k);
+            renderDetailModal();
+            try {
+              const res = await apiCall('update_item', { tmdb_id: d.tmdb_id, type: d.type, rating: val });
+              d.me.rating = val;
+              if (res.item) upsertMyItemLocal(res.item);
+              showToast(val === '' ? 'تم مسح التقييم' : `تم حفظ التقييم (${val}/10)`, 'ok');
+            } catch (err) {
+              showToast(err.message || 'تعذّر حفظ التقييم', 'err');
+            } finally {
+              state.busyKeys.delete(k);
+              renderDetailModal();
+              renderCurrentView();
+            }
+            return;
+          }
+
+          if (target.closest('#detailRefreshBtn') && !state.busyKeys.has(k)) {
+            state.busyKeys.add(k);
+            renderDetailModal();
+            try {
+              showToast('جاري تحديث البيانات من TMDB...', 'info');
+              const res = await apiCall('refresh_show', { tmdb_id: d.tmdb_id, type: d.type }, null, 45000);
+              if (res.item) upsertMyItemLocal(res.item);
+              const fresh = await apiCall('get_show_details', { tmdb_id: d.tmdb_id, type: d.type }, null, 45000);
+              state.detail = fresh;
+              showToast('تم التحديث من TMDB ✓', 'ok');
+            } catch (err) {
+              showToast(err.message || 'تعذّر التحديث', 'err');
+            } finally {
+              state.busyKeys.delete(k);
+              renderDetailModal();
+              renderCurrentView();
+            }
+            return;
+          }
+
+          if (target.closest('#detailDeleteAskBtn')) {
+            state.detailConfirmDelete = true;
+            renderDetailModal();
+            return;
+          }
+
+          if (target.closest('#detailDeleteConfirmBtn') && !state.busyKeys.has(k)) {
+            state.busyKeys.add(k);
+            renderDetailModal();
+            try {
+              await apiCall('remove_item', { tmdb_id: d.tmdb_id, type: d.type, delete_watched: true });
+              removeMyItemLocal(d.tmdb_id, d.type);
+              closeModal();
+              showToast('تم الحذف من مكتبتك', 'ok');
+              renderCurrentView();
+            } catch (err) {
+              showToast(err.message || 'تعذّر الحذف', 'err');
+              state.busyKeys.delete(k);
+              renderDetailModal();
+            }
+            return;
+          }
+
+          if (target.closest('#movieWatchToggleBtn') && !state.busyKeys.has(k)) {
+            const targetWatched = !Boolean(d.me.watched);
+            state.busyKeys.add(k);
+            haptic();
+            renderDetailModal();
+            try {
+              const res = await apiCall(targetWatched ? 'mark_watched' : 'unmark_watched', {
+                tmdb_id: d.tmdb_id, type: 'movie'
+              });
+              d.me.watched = targetWatched;
+              if (res.item) {
+                d.me.list_status = res.item.list_status;
+                upsertMyItemLocal(res.item);
+              }
+              showToast(targetWatched ? 'تمت مشاهدة الفيلم ✓' : 'أُلغيت مشاهدة الفيلم', 'ok');
+            } catch (err) {
+              showToast(err.message || 'تعذّر الحفظ', 'err');
+            } finally {
+              state.busyKeys.delete(k);
+              renderDetailModal();
+              renderCurrentView();
+            }
+            return;
+          }
+
+          const sTab = target.closest('[data-detail-season]');
+          if (sTab) {
+            state.detailSeason = Number(sTab.dataset.detailSeason);
+            renderDetailModal();
+            return;
+          }
+
+          const epBtn = target.closest('[data-toggle-ep]');
+          if (epBtn && !state.busyKeys.has(k)) {
+            const season = Number(epBtn.dataset.season);
+            const episode = Number(epBtn.dataset.toggleEp);
+            const wasWatched = epBtn.dataset.isWatched === '1';
+            const nextWatched = !wasWatched;
+
+            // Find episode object for optimistic update + rollback
+            const sObj = (d.seasons || []).find((x) => x.season === season);
+            const epObj = sObj ? sObj.episodes.find((x) => x.episode === episode) : null;
+            if (epObj) epObj.watched_by_me = nextWatched;
+            haptic();
+            state.busyKeys.add(k);
+            renderDetailModal();
+
+            try {
+              const res = await apiCall(nextWatched ? 'mark_watched' : 'unmark_watched', {
+                tmdb_id: d.tmdb_id, type: 'tv', season, episode
+              });
+              if (res.item) {
+                d.me.list_status = res.item.list_status;
+                upsertMyItemLocal(res.item);
+              }
+            } catch (err) {
+              if (epObj) epObj.watched_by_me = wasWatched;
+              showToast(err.message || 'تعذّر حفظ الحلقة', 'err');
+            } finally {
+              state.busyKeys.delete(k);
+              renderDetailModal();
+              renderCurrentView();
+            }
+            return;
+          }
+
+          const msBtn = target.closest('[data-mark-season]');
+          if (msBtn && !state.busyKeys.has(k)) {
+            const season = Number(msBtn.dataset.markSeason);
+            const markWatched = msBtn.dataset.watched === '1';
+            state.busyKeys.add(k);
+            haptic();
+            renderDetailModal();
+            try {
+              const res = await apiCall('mark_season', { tmdb_id: d.tmdb_id, season, watched: markWatched }, null, 45000);
+              const sObj = (d.seasons || []).find((x) => x.season === season);
+              if (sObj) {
+                sObj.episodes.forEach((ep) => { if (ep.is_aired) ep.watched_by_me = markWatched; });
+              }
+              if (res.item) {
+                d.me.list_status = res.item.list_status;
+                upsertMyItemLocal(res.item);
+              }
+              showToast(markWatched ? `تم تحديد Season ${season} كاملاً ✓` : `أُلغي تحديد Season ${season}`, 'ok');
+            } catch (err) {
+              showToast(err.message || 'تعذّر تحديث الموسم', 'err');
+            } finally {
+              state.busyKeys.delete(k);
+              renderDetailModal();
+              renderCurrentView();
+            }
+          }
+        });
+
+        // Search submit & sort select delegation
+        document.addEventListener('submit', (e) => {
+          if (e.target && e.target.id === 'searchForm') {
+            e.preventDefault();
+            runSearch();
+          }
+        });
+
+        document.addEventListener('change', (e) => {
+          if (e.target && e.target.id === 'libSortSelect') {
+            state.libSort = e.target.value;
+            renderCurrentView();
+          }
+        });
+      }
+
+      async function registerSW() {
+        if (!('serviceWorker' in navigator)) return;
+        try {
+          await navigator.serviceWorker.register('./sw.js');
+        } catch (_) {}
+      }
+
+      function init() {
+        try {
+          const savedTheme = localStorage.getItem(STORE_THEME);
+          if (savedTheme) applyTheme(savedTheme);
+          else applyTheme('velvet');
+        } catch (_) {
+          applyTheme('velvet');
+        }
+
+        bindGlobalEvents();
+        registerSW();
+
+        const cfg = loadCfg();
+        if (!cfg) {
+          showSetup();
+          return;
+        }
+        state.cfg = cfg;
+        loadCache();
+        showApp();
+        syncLibrary(true);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
