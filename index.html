@@ -598,6 +598,85 @@
       white-space: nowrap;
     }
 
+    /* Watch Stats Stack (Dual 3-column dark cards) */
+    .watch-stats-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .watch-stats-card {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .watch-stat-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 13px 6px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .watch-stat-cell + .watch-stat-cell::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      top: 16%;
+      bottom: 16%;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .watch-stat-val {
+      font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #FFFFFF;
+      background: linear-gradient(180deg, #FFFFFF, var(--accent-text));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .watch-stat-val.is-compact {
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .watch-stat-lbl {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-sec);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 370px) {
+      .watch-stat-val { font-size: 14px; }
+      .watch-stat-val.is-compact { font-size: 12.5px; }
+      .watch-stat-lbl { font-size: 10.5px; }
+      .watch-stat-cell { padding: 11px 4px; }
+    }
+
     /* Cards: Up Next & Upcoming */
     .card-list {
       display: flex;
@@ -2137,7 +2216,10 @@
           me: [],
           partner_items: [],
           shared: [],
-          partner_activity: []
+          partner_activity: [],
+          stats: null,
+          my_stats: null,
+          user_stats: null
         },
         libFilterType: 'all',
         libFilterStatus: 'all',
@@ -2839,7 +2921,10 @@
             me: Array.isArray(data.me) ? data.me : [],
             partner_items: Array.isArray(data.partner_items) ? data.partner_items : [],
             shared: Array.isArray(data.shared) ? data.shared : [],
-            partner_activity: Array.isArray(data.partner_activity) ? data.partner_activity : []
+            partner_activity: Array.isArray(data.partner_activity) ? data.partner_activity : [],
+            stats: (data.stats && typeof data.stats === 'object') ? data.stats : null,
+            my_stats: (data.my_stats && typeof data.my_stats === 'object') ? data.my_stats : null,
+            user_stats: (data.user_stats && typeof data.user_stats === 'object') ? data.user_stats : null
           };
           pendingFieldOverlay.forEach((ov, k) => {
             const [t, idStr] = k.split(':');
@@ -2957,6 +3042,129 @@
         }
       }
 
+      function formatWatchTime(totalMins) {
+        const m = Math.max(0, Math.round(Number(totalMins) || 0));
+        if (m === 0) return '0m';
+        const months = Math.floor(m / 43200);
+        const remM = m % 43200;
+        const days = Math.floor(remM / 1440);
+        const remD = remM % 1440;
+        const hours = Math.floor(remD / 60);
+        const mins = remD % 60;
+        const parts = [];
+        if (months > 0) parts.push(`${months}M`);
+        if (days > 0) parts.push(`${days}d`);
+        if (hours > 0) parts.push(`${hours}h`);
+        if (months === 0 && days === 0 && mins > 0) parts.push(`${mins}m`);
+        return parts.length ? parts.join(' ') : '0m';
+      }
+
+      function pickStatNum(obj, keys, fallback) {
+        if (obj && typeof obj === 'object') {
+          for (let i = 0; i < keys.length; i++) {
+            const v = obj[keys[i]];
+            if (v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v))) {
+              return Math.max(0, Number(v));
+            }
+          }
+        }
+        return Math.max(0, Number(fallback) || 0);
+      }
+
+      function getUserWatchStats() {
+        const lib = state.library || {};
+        const me = Array.isArray(lib.me) ? lib.me : [];
+        const raw = (lib.stats && typeof lib.stats === 'object' && lib.stats.me && typeof lib.stats.me === 'object')
+          ? lib.stats.me
+          : (lib.my_stats && typeof lib.my_stats === 'object'
+            ? lib.my_stats
+            : (lib.user_stats && typeof lib.user_stats === 'object'
+              ? lib.user_stats
+              : (lib.stats && typeof lib.stats === 'object' && !lib.stats.partner ? lib.stats : null)));
+
+        const fbShows = me.filter((x) => x.type === 'tv').length;
+        const fbEps = me.filter((x) => x.type === 'tv').reduce((s, x) => s + (Number(x.watched_count) || 0), 0);
+        const fbMovies = me.filter((x) => x.type === 'movie' && (Number(x.watched_count) > 0 || x.list_status === 'completed')).length;
+        const fbTvMins = me.filter((x) => x.type === 'tv').reduce((s, x) => {
+          const direct = Number(x.watched_minutes ?? x.tv_minutes);
+          if (Number.isFinite(direct) && direct > 0) return s + direct;
+          const unit = Number(x.episode_runtime ?? x.avg_runtime ?? x.runtime);
+          if (Number.isFinite(unit) && unit > 0) return s + (Number(x.watched_count) || 0) * unit;
+          return s;
+        }, 0);
+        const fbMovieMins = me.filter((x) => x.type === 'movie' && (Number(x.watched_count) > 0 || x.list_status === 'completed')).reduce((s, x) => {
+          const direct = Number(x.watched_minutes ?? x.movie_minutes ?? x.runtime);
+          return s + (Number.isFinite(direct) && direct > 0 ? direct : 0);
+        }, 0);
+
+        const tvMinutes = pickStatNum(raw, ['tv_minutes', 'shows_minutes'], fbTvMins);
+        const movieMinutes = pickStatNum(raw, ['movie_minutes', 'movies_minutes'], fbMovieMins);
+        let totalMinutes = pickStatNum(raw, ['total_minutes', 'watch_minutes'], tvMinutes + movieMinutes);
+        if (totalMinutes === 0 && (tvMinutes + movieMinutes) > 0) totalMinutes = tvMinutes + movieMinutes;
+        const showsCount = pickStatNum(raw, ['shows_count', 'tv_shows_count', 'total_tv'], fbShows);
+        const episodesWatched = pickStatNum(raw, ['episodes_watched', 'watched_episodes', 'episodes_count'], fbEps);
+        const moviesWatched = pickStatNum(raw, ['movies_watched', 'watched_movies', 'movies_count'], fbMovies);
+
+        const rawFmt = raw && typeof raw.watch_time_formatted === 'string' ? raw.watch_time_formatted.trim() : '';
+        const watchTimeFormatted = (rawFmt && !(rawFmt === '0m' && totalMinutes > 0)) ? rawFmt : formatWatchTime(totalMinutes);
+
+        return {
+          total_minutes: totalMinutes,
+          tv_minutes: tvMinutes,
+          movie_minutes: movieMinutes,
+          shows_count: showsCount,
+          episodes_watched: episodesWatched,
+          movies_watched: moviesWatched,
+          watch_time_formatted: watchTimeFormatted,
+          tv_time_formatted: formatWatchTime(tvMinutes),
+          movie_time_formatted: formatWatchTime(movieMinutes)
+        };
+      }
+
+      function fmtStatInt(n) {
+        return Math.max(0, Math.round(Number(n) || 0)).toLocaleString('en-US');
+      }
+
+      function watchStatsCardsHtml(extraStyle = '') {
+        const s = getUserWatchStats();
+        const totalCls = s.watch_time_formatted.length > 7 ? ' is-compact' : '';
+        const tvCls = s.tv_time_formatted.length > 7 ? ' is-compact' : '';
+        const mvCls = s.movie_time_formatted.length > 7 ? ' is-compact' : '';
+        const styleAttr = extraStyle ? ` style="${esc(extraStyle)}"` : '';
+        return `
+          <div class="watch-stats-stack"${styleAttr}>
+            <div class="watch-stats-card">
+              <div class="watch-stat-cell">
+                <div class="watch-stat-val${totalCls}">${esc(s.watch_time_formatted)}</div>
+                <div class="watch-stat-lbl">إجمالي المشاهدة</div>
+              </div>
+              <div class="watch-stat-cell">
+                <div class="watch-stat-val">${fmtStatInt(s.shows_count)}</div>
+                <div class="watch-stat-lbl">المسلسلات</div>
+              </div>
+              <div class="watch-stat-cell">
+                <div class="watch-stat-val">${fmtStatInt(s.episodes_watched)}</div>
+                <div class="watch-stat-lbl">الحلقات المشاهدة</div>
+              </div>
+            </div>
+            <div class="watch-stats-card">
+              <div class="watch-stat-cell">
+                <div class="watch-stat-val${tvCls}">${esc(s.tv_time_formatted)}</div>
+                <div class="watch-stat-lbl">وقت المسلسلات</div>
+              </div>
+              <div class="watch-stat-cell">
+                <div class="watch-stat-val${mvCls}">${esc(s.movie_time_formatted)}</div>
+                <div class="watch-stat-lbl">وقت الأفلام</div>
+              </div>
+              <div class="watch-stat-cell">
+                <div class="watch-stat-val">${fmtStatInt(s.movies_watched)}</div>
+                <div class="watch-stat-lbl">الأفلام المشاهدة</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       function renderHome() {
         const me = state.library.me || [];
         if (state.syncing && me.length === 0) {
@@ -2973,7 +3181,7 @@
 
         const statsHtml = `
           <button type="button" class="btn-primary" id="pickTonightBtn" style="margin-bottom:12px;">🎲 وش نشوف الليلة؟</button>${partnerActivityHtml()}
-          <div class="stats-grid">
+          <div class="stats-grid" style="margin-bottom:10px;">
             <div class="stat-card">
               <div class="stat-num">${watchingItems.length}</div>
               <div class="stat-label">أتابعها</div>
@@ -2991,6 +3199,7 @@
               <div class="stat-label">مشتركة</div>
             </div>
           </div>
+          ${watchStatsCardsHtml()}
         `;
 
         if (me.length === 0) {
@@ -4365,10 +4574,6 @@
       function renderSettingsModal() {
         const root = $('#modalRoot');
         if (!root) return;
-        const me = state.library.me || [];
-        const tvCount = me.filter((x) => x.type === 'tv').length;
-        const mvCount = me.filter((x) => x.type === 'movie').length;
-        const epTotal = me.filter((x) => x.type === 'tv').reduce((s, x) => s + (x.watched_count || 0), 0);
 
         root.innerHTML = `
           <div class="modal-backdrop" data-close-modal="1">
@@ -4394,11 +4599,7 @@
                   </div>
 
                   <div class="sub-label">إحصائيات مكتبتي</div>
-                  <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px;">
-                    <div class="stat-card"><div class="stat-num">${tvCount}</div><div class="stat-label">مسلسل</div></div>
-                    <div class="stat-card"><div class="stat-num">${mvCount}</div><div class="stat-label">فيلم</div></div>
-                    <div class="stat-card"><div class="stat-num">${epTotal}</div><div class="stat-label">حلقة مشاهدة</div></div>
-                  </div>
+                  ${watchStatsCardsHtml('margin-bottom:14px;')}
 
                   <div class="sub-label">طابع الألوان الداكن</div>
                   <div class="theme-grid">
@@ -4763,7 +4964,7 @@
             state.tab = 'home';
             state.syncing = false;
             state.syncError = '';
-            state.library = { user: '', partner: '', server_date: '', synced_at: '', backend_version: '', me: [], partner_items: [], shared: [], partner_activity: [] };
+            state.library = { user: '', partner: '', server_date: '', synced_at: '', backend_version: '', me: [], partner_items: [], shared: [], partner_activity: [], stats: null, my_stats: null, user_stats: null };
             state.libFilterType = 'all';
             state.libFilterStatus = 'all';
             state.libSort = 'recent';
