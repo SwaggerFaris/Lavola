@@ -915,7 +915,7 @@
     .shelf-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .shelf-title {
       margin-top: 6px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
       font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
@@ -1540,7 +1540,7 @@
 
     .detail-title {
       margin: 0;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
       font-size: 20px;
       font-weight: 800;
       line-height: 1.2;
@@ -1877,7 +1877,7 @@
     }
 
     .ep-main-title {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
       font-size: 13px;
       font-weight: 600;
       white-space: nowrap;
@@ -2174,7 +2174,7 @@
       const STORE_CACHE = 'lavola_cache_v1';
       const STORE_DETAILS_CACHE = 'lavola_details_cache_v1';
       const STORE_EP_REVIEWS = 'lavola_ep_reviews_v1';
-      const APP_VERSION = '1.2.5';
+      const APP_VERSION = '1.2.6';
       const DETAILS_CACHE_MAX = 20;
       const SEARCH_CACHE_MAX = 40;
       const WATCH_BATCH_DEBOUNCE_MS = 450;
@@ -2332,6 +2332,11 @@
         return `بعد ${cd.big} ${cd.sub}`;
       }
 
+      function arSeasonsLabel(n) {
+        if (n === 1) return 'موسم واحد';
+        if (n === 2) return 'موسمان';
+        return n >= 3 && n <= 10 ? `${n} مواسم` : `${n} موسم`;
+      }
       function arRatedEpsLabel(n) {
         if (n === 1) return 'حلقة واحدة';
         if (n === 2) return 'حلقتان';
@@ -4514,7 +4519,7 @@
                       <button type="button" class="ep-review-btn ${hasAnyData ? 'has-data' : ''} ${isOpen ? 'open' : ''}" data-toggle-ep-drawer="${ek}" aria-label="تقييم ورأي الحلقة" title="تقييم ورأي الحلقة">★</button>
                     ` : ''}
                     ${d.me && d.me.in_library ? `
-                      <button type="button" class="check-btn ${ep.watched_by_me ? 'done' : ''}" style="width:36px;height:36px;" data-toggle-ep="${ep.episode}" data-season="${ep.season}" data-is-watched="${ep.watched_by_me ? '1' : '0'}" aria-label="تبديل مشاهدة الحلقة">
+                      <button type="button" class="check-btn ${ep.watched_by_me ? 'done' : ''}" style="width:36px;height:36px;" data-toggle-ep="${ep.episode}" data-season="${ep.season}" data-is-watched="${ep.watched_by_me ? '1' : '0'}" ${!ep.is_aired && !ep.watched_by_me ? 'disabled style="width:36px;height:36px;opacity:.3;"' : ''} aria-label="${ep.is_aired ? 'تبديل مشاهدة الحلقة' : 'لم تُعرض بعد'}">
                         ${checkSvg()}
                       </button>
                     ` : ''}
@@ -4582,7 +4587,7 @@
                   <span class="meta-pill">${d.type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
                   ${d.release_date ? `<span class="meta-pill ltr">${esc(d.release_date.slice(0, 4))}</span>` : ''}
                   ${d.status ? `<span class="meta-pill ltr">${esc(d.status)}</span>` : ''}
-                  ${d.type === 'tv' ? `<span class="meta-pill">${d.total_seasons} مواسم · ${d.total_aired_episodes} حلقة</span>` : ''}
+                  ${d.type === 'tv' ? `<span class="meta-pill">${arSeasonsLabel(Number(d.total_seasons))} · ${arRatedEpsLabel(Number(d.total_aired_episodes))}</span>` : ''}
                   ${partnerBadge}
                 </div>
               </div>
@@ -4863,6 +4868,8 @@
                   <div class="detail-actions" style="margin-top:16px;">
                     <button type="button" class="btn-ghost" id="hardReloadBtn">↻ تحديث التطبيق ومسح الكاش</button>
                     <button type="button" class="btn-ghost" id="backupBtn">حفظ نسخة احتياطية</button>
+                    <label class="btn-ghost" style="text-align:center;cursor:pointer;">استعادة من نسخة<input type="file" id="restoreInput" accept=".json,application/json" hidden></label>
+                    <div id="backupStatus" role="status" style="font-size:.85rem;text-align:center;"></div>
                     ${state.settingsConfirmLogout
                       ? `<button type="button" class="btn-danger" id="logoutConfirmBtn">تأكيد تسجيل الخروج</button><button type="button" class="btn-ghost btn-cancel-inline" id="logoutCancelBtn">إلغاء</button>`
                       : `<button type="button" class="btn-danger" id="logoutAskBtn">تغيير الحساب / خروج</button>`
@@ -4877,9 +4884,7 @@
 
       function closeModal(fromPop = false) {
         flushAllPendingWatchBatches();
-        if (state.detail && !state.detail.loading) {
-          clearDraftNotesForKey(itemKey(state.detail.type, state.detail.tmdb_id));
-        }
+
         completePromptKey = '';
         detailOpenSeq += 1;
         clearTimeout(modalSyncHideTimer);
@@ -5941,14 +5946,108 @@
           emptyEl.classList.add('hidden');
         }
       }
-      function downloadBackup() {
-        const data = { exported_at: new Date().toISOString(), user: state.cfg?.user, library: state.library, episode_reviews: localEpReviews };
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-        a.download = `lavola-backup-${data.exported_at.slice(0, 10)}.json`;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      let backupBusy = false;
+      function backupProgress(text) {
+        const el = document.querySelector('#backupStatus');
+        if (el) el.textContent = text;
       }
+      function episodesOf(d) { return (d.seasons || []).flatMap((x) => x.episodes || []); }
+
+      async function downloadBackup() {
+        if (backupBusy) return;
+        backupBusy = true;
+        try {
+          const lib = await apiCall('get_library', { scope: 'me' });
+          const items = [];
+          for (const [i, it] of (lib.me || []).entries()) {
+            backupProgress(`جاري تجهيز النسخة ${i + 1} من ${lib.me.length}...`);
+            const d = await apiCall('get_show_details', { tmdb_id: Number(it.tmdb_id), type: it.type });
+            const eps = episodesOf(d);
+            const movie = it.type === 'movie';
+            items.push({
+              tmdb_id: Number(it.tmdb_id), type: it.type, title: it.title, list_status: it.list_status,
+              rating: movie ? it.rating : '',
+              movie_watched: movie && Boolean(d.me?.watched),
+              watched: eps.filter((e) => e.watched_by_me).map((e) => [e.season, e.episode]),
+              reviews: movie
+                ? (d.me?.review ? [[0, 0, it.rating || '', d.me.review]] : [])
+                : eps.filter((e) => e.my_rating || e.my_review).map((e) => [e.season, e.episode, e.my_rating || '', e.my_review || ''])
+            });
+          }
+          const data = { format: 'lavola-backup', version: 2, exported_at: new Date().toISOString(), user: state.cfg.user, items };
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+          a.download = `lavola-backup-${data.user}-${data.exported_at.slice(0, 10)}.json`;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+          backupProgress(`تم حفظ ${items.length} عملاً ✓`);
+        } catch (err) {
+          backupProgress('لم تُحفظ النسخة، حاول مرة أخرى.');
+          showToast(err.message || 'تعذّر حفظ النسخة', 'err');
+        } finally { backupBusy = false; }
+      }
+
+      // Adds what is missing on the server. Never deletes or overwrites.
+      async function restoreBackup(file) {
+        if (backupBusy) return;
+        backupBusy = true;
+        try {
+          const data = JSON.parse(await file.text());
+          if (data.user !== state.cfg.user) throw new Error('هذه النسخة لحساب آخر.');
+          const old = !Array.isArray(data.items);
+          const source = old ? data.library?.me : data.items;
+          if (!Array.isArray(source)) throw new Error('الملف ليس نسخة Lavola.');
+          const items = source.filter((x) => Number.isInteger(Number(x?.tmdb_id)) && Number(x.tmdb_id) > 0 && (x.type === 'tv' || x.type === 'movie'));
+          if (!confirm(`استعادة ${items.length} عملاً؟ يضاف الناقص فقط.${old ? '\nهذه نسخة قديمة: لا تحتوي الحلقات المشاهَدة.' : ''}`)) return;
+
+          const lib = await apiCall('get_library', { scope: 'me' });
+          const have = new Set((lib.me || []).map((x) => itemKey(x.type, x.tmdb_id)));
+          let failed = 0;
+          for (const [i, x] of items.entries()) {
+            backupProgress(`جاري الاستعادة ${i + 1} من ${items.length}...`);
+            const base = { tmdb_id: Number(x.tmdb_id), type: x.type };
+            const status = ['watching', 'planned', 'completed', 'dropped'].includes(x.list_status) ? x.list_status : 'planned';
+            try {
+              const isNew = !have.has(itemKey(x.type, x.tmdb_id));
+              if (isNew) {
+                await apiCall('add', { ...base, list_status: status, ...(x.type === 'movie' && Number(x.rating) ? { rating: Number(x.rating) } : {}) }, null, 45000);
+              }
+              if (old) continue;
+              const d = await apiCall('get_show_details', base);
+              const eps = episodesOf(d);
+              const byKey = new Map(eps.map((e) => [`${e.season}-${e.episode}`, e]));
+              if (x.type === 'movie') {
+                if (x.movie_watched && !d.me?.watched) await apiCall('mark_watched', base);
+              } else {
+                const missing = (x.watched || [])
+                  .filter(([s, e]) => byKey.has(`${s}-${e}`) && !byKey.get(`${s}-${e}`).watched_by_me)
+                  .map(([season, episode]) => ({ season, episode }));
+                if (missing.length) await apiCall('batch_watched', { ...base, episodes: missing }, null, 45000);
+                if (isNew) await apiCall('update_item', { ...base, list_status: status });
+              }
+              for (const [season, episode, rating, note] of x.reviews || []) {
+                const e = byKey.get(`${season}-${episode}`);
+                const exists = x.type === 'movie' ? d.me?.review : (e?.my_rating || e?.my_review);
+                if (!exists) await apiCall('save_episode_review', { ...base, season, episode, rating, note });
+              }
+            } catch (_) { failed++; }
+          }
+          await syncLibrary(true);
+          const msg = failed ? `اكتملت الاستعادة، وتعذّر ${failed} من ${items.length}. أعد المحاولة.` : 'اكتملت الاستعادة ✓';
+          backupProgress(msg);
+          showToast(msg, failed ? 'err' : 'ok');
+        } catch (err) {
+          showToast(err instanceof SyntaxError ? 'الملف تالف أو ليس JSON.' : (err.message || 'تعذّرت الاستعادة'), 'err');
+        } finally { backupBusy = false; }
+      }
+
+      document.addEventListener('change', (e) => {
+        if (e.target.id !== 'restoreInput') return;
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (file) restoreBackup(file);
+      });
+
       async function registerSW() {
         if (!('serviceWorker' in navigator)) return;
         try {
