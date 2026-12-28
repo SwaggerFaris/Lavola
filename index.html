@@ -1869,7 +1869,7 @@
     /* Toast */
     .toast-wrap {
       position: fixed;
-      top: calc(env(safe-area-inset-top) + 64px);
+      bottom: calc(env(safe-area-inset-bottom) + 84px);
       right: 16px;
       left: 16px;
       z-index: 120;
@@ -1882,10 +1882,11 @@
       max-width: 420px;
       padding: 11px 16px;
       border-radius: 14px;
-      background: var(--toast-bg);
+      background: var(--toast-bg, rgba(22, 12, 34, 0.95));
       backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border-strong);
-      color: var(--text);
+      color: var(--text, #F8FAFC);
       font-size: 13px;
       font-weight: 600;
       box-shadow: 0 12px 32px rgba(0,0,0,0.55);
@@ -2097,7 +2098,7 @@
       const APP_VERSION = '1.2.0';
       const DETAILS_CACHE_MAX = 20;
       const SEARCH_CACHE_MAX = 40;
-      const WATCH_BATCH_DEBOUNCE_MS = 450;
+      const WATCH_BATCH_DEBOUNCE_MS = 1200;
       const SEARCH_DEBOUNCE_MS = 320;
       const VISIBILITY_SYNC_MIN_MS = 20000;
       const PREFETCH_COOLDOWN_MS = 20 * 60 * 1000;
