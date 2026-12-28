@@ -2174,7 +2174,7 @@
       const STORE_CACHE = 'lavola_cache_v1';
       const STORE_DETAILS_CACHE = 'lavola_details_cache_v1';
       const STORE_EP_REVIEWS = 'lavola_ep_reviews_v1';
-      const APP_VERSION = '1.2.4';
+      const APP_VERSION = '1.2.5';
       const DETAILS_CACHE_MAX = 20;
       const SEARCH_CACHE_MAX = 40;
       const WATCH_BATCH_DEBOUNCE_MS = 450;
@@ -2219,13 +2219,13 @@
           partner_activity: [],
           stats: null,
           my_stats: null,
-          user_stats: null
+          user_stats: null,
+          stats_baseline: null
         },
         libFilterType: 'all',
         libFilterStatus: 'all',
         libSort: 'recent',
         libQuery: '',
-        lastPick: '',
         sharedSubTab: 'shared',
         partnerFilterStatus: 'all',
         searchQuery: '',
@@ -2265,6 +2265,7 @@
       let lastPrefetchAt = 0;
       let modalHistoryPushed = false;
       let completePromptKey = '';
+      let modalViewDirty = false;
       let searchDebounceTimer = null;
       let searchAbortCtrl = null;
       let searchSeq = 0;
@@ -2606,7 +2607,9 @@
         if (!d || d.type !== 'tv' || !Array.isArray(d.seasons)) return;
         const it = inMyLibrary(d.tmdb_id, 'tv');
         if (!it) return;
+        const fallbackUnit = firstPositiveNum(d.runtime, it.episode_runtime, it.avg_runtime, it.runtime);
         let watchedCount = 0;
+        let watchedMinutes = 0;
         let totalAired = 0;
         let nextEp = null;
         const sortedSeasons = d.seasons.slice().sort((a, b) => a.season - b.season);
@@ -2615,15 +2618,24 @@
           (s.episodes || []).forEach((ep) => {
             if (ep.is_aired) {
               totalAired += 1;
-              if (ep.watched_by_me) watchedCount += 1;
-              else if (!nextEp) {
-                nextEp = { season: ep.season, episode: ep.episode, name: ep.name || ('Episode ' + ep.episode) };
+              const epRt = Number(ep.runtime) > 0 ? Number(ep.runtime) : fallbackUnit;
+              if (ep.watched_by_me) {
+                watchedCount += 1;
+                if (epRt > 0) watchedMinutes += epRt;
+              } else if (!nextEp) {
+                nextEp = {
+                  season: ep.season,
+                  episode: ep.episode,
+                  name: ep.name || ('Episode ' + ep.episode),
+                  runtime: epRt
+                };
               }
             }
           });
         });
         const patch = {
           watched_count: watchedCount,
+          watched_minutes: watchedMinutes,
           total_aired_episodes: totalAired || it.total_aired_episodes || 0,
           remaining_count: Math.max(0, (totalAired || 0) - watchedCount),
           next_episode: nextEp
@@ -2888,10 +2900,43 @@
         state.library.shared = shared;
       }
 
-      function invalidateWatchStatsLocal() {
-        state.library.stats = null;
-        state.library.my_stats = null;
-        state.library.user_stats = null;
+      function firstPositiveNum(...vals) {
+        for (let i = 0; i < vals.length; i++) {
+          const n = Number(vals[i]);
+          if (Number.isFinite(n) && n > 0) return n;
+        }
+        return 0;
+      }
+
+      function computeLiveLibraryTotals(meList) {
+        const list = Array.isArray(meList) ? meList : [];
+        let shows = 0;
+        let eps = 0;
+        let movies = 0;
+        let tvMins = 0;
+        let movieMins = 0;
+        for (let i = 0; i < list.length; i++) {
+          const x = list[i];
+          if (!x) continue;
+          if (x.type === 'tv') {
+            const wc = Number(x.watched_count) || 0;
+            if (wc > 0) shows += 1;
+            eps += wc;
+            const direct = firstPositiveNum(x.watched_minutes, x.tv_minutes);
+            if (direct > 0) {
+              tvMins += direct;
+            } else if (wc > 0) {
+              const unit = firstPositiveNum(x.episode_runtime, x.avg_runtime, x.runtime);
+              if (unit > 0) tvMins += wc * unit;
+            }
+          } else if (x.type === 'movie') {
+            if (Number(x.watched_count) > 0 || x.list_status === 'completed') {
+              movies += 1;
+              movieMins += firstPositiveNum(x.watched_minutes, x.movie_minutes, x.runtime);
+            }
+          }
+        }
+        return { shows, eps, movies, tvMins, movieMins };
       }
 
       function upsertMyItemLocal(item) {
@@ -2901,7 +2946,7 @@
         if (idx >= 0) state.library.me[idx] = item;
         else state.library.me.unshift(item);
         state.library.me.sort((a, b) => (a.updated_at < b.updated_at ? 1 : (a.updated_at > b.updated_at ? -1 : 0)));
-        invalidateWatchStatsLocal();
+        if (state.detail) modalViewDirty = true;
         recomputeSharedLocal();
         saveCache();
       }
@@ -2910,13 +2955,7 @@
         const it = inMyLibrary(tmdbId, type);
         if (!it) return;
         Object.assign(it, patch);
-        const affectsStats = Object.keys(patch).some((key) => key !== 'rating' && key !== 'episode_avg_rating');
-        if (affectsStats) {
-          invalidateWatchStatsLocal();
-          if ('watched_count' in patch && !('watched_minutes' in patch)) {
-            delete it.watched_minutes;
-          }
-        }
+        if (state.detail) modalViewDirty = true;
         recomputeSharedLocal();
         saveCache();
       }
@@ -2924,7 +2963,7 @@
       function removeMyItemLocal(tmdbId, type) {
         const k = itemKey(type, tmdbId);
         state.library.me = state.library.me.filter((x) => itemKey(x.type, x.tmdb_id) !== k);
-        invalidateWatchStatsLocal();
+        if (state.detail) modalViewDirty = true;
         recomputeSharedLocal();
         saveCache();
       }
@@ -2950,27 +2989,33 @@
           if (myEpoch !== sessionEpoch || !state.cfg) return;
           const prevMeMap = new Map((state.library.me || []).map((x) => [itemKey(x.type, x.tmdb_id), x]));
           const nextVer = data.version || data.backend_version || state.library.backend_version || '';
+          const rawMe = Array.isArray(data.me) ? data.me : [];
+          const hasServerStats = Boolean(
+            (data.stats && typeof data.stats === 'object') ||
+            (data.my_stats && typeof data.my_stats === 'object') ||
+            (data.user_stats && typeof data.user_stats === 'object')
+          );
+          const nextStatsBaseline = hasServerStats ? computeLiveLibraryTotals(rawMe) : null;
           state.library = {
             user: data.user,
             partner: data.partner,
             server_date: data.server_date,
             synced_at: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
             backend_version: nextVer,
-            me: Array.isArray(data.me) ? data.me : [],
+            me: rawMe,
             partner_items: Array.isArray(data.partner_items) ? data.partner_items : [],
             shared: Array.isArray(data.shared) ? data.shared : [],
             partner_activity: Array.isArray(data.partner_activity) ? data.partner_activity : [],
             stats: (data.stats && typeof data.stats === 'object') ? data.stats : null,
             my_stats: (data.my_stats && typeof data.my_stats === 'object') ? data.my_stats : null,
-            user_stats: (data.user_stats && typeof data.user_stats === 'object') ? data.user_stats : null
+            user_stats: (data.user_stats && typeof data.user_stats === 'object') ? data.user_stats : null,
+            stats_baseline: nextStatsBaseline
           };
-          let overlayAffectsStats = false;
           pendingFieldOverlay.forEach((ov, k) => {
             const [t, idStr] = k.split(':');
             const patch = {};
             if (ov.list_status !== undefined) {
               patch.list_status = ov.list_status;
-              overlayAffectsStats = true;
             }
             if (ov.rating !== undefined) {
               patch.rating = ov.rating;
@@ -2978,7 +3023,6 @@
             }
             if (ov.movieWatched !== undefined && t === 'movie') {
               patch.watched_count = ov.movieWatched ? 1 : 0;
-              overlayAffectsStats = true;
             }
             const it = inMyLibrary(Number(idStr), t);
             if (it) Object.assign(it, patch);
@@ -2991,12 +3035,10 @@
                 it.watched_count = prev.watched_count;
                 it.remaining_count = prev.remaining_count;
                 it.next_episode = prev.next_episode;
-                delete it.watched_minutes;
-                overlayAffectsStats = true;
+                if (prev.watched_minutes !== undefined) it.watched_minutes = prev.watched_minutes;
               }
             }
           });
-          if (overlayAffectsStats) invalidateWatchStatsLocal();
           recomputeSharedLocal();
           saveCache();
           prefetchUpNext(!silent);
@@ -3224,31 +3266,38 @@
               ? lib.user_stats
               : (lib.stats && typeof lib.stats === 'object' && !lib.stats.partner ? lib.stats : null)));
 
-        const fbShows = me.filter((x) => x.type === 'tv' && Number(x.watched_count) > 0).length;
-        const fbEps = me.filter((x) => x.type === 'tv').reduce((s, x) => s + (Number(x.watched_count) || 0), 0);
-        const fbMovies = me.filter((x) => x.type === 'movie' && (Number(x.watched_count) > 0 || x.list_status === 'completed')).length;
-        const fbTvMins = me.filter((x) => x.type === 'tv').reduce((s, x) => {
-          const direct = Number(x.watched_minutes ?? x.tv_minutes);
-          if (Number.isFinite(direct) && direct > 0) return s + direct;
-          const unit = Number(x.episode_runtime ?? x.avg_runtime ?? x.runtime);
-          if (Number.isFinite(unit) && unit > 0) return s + (Number(x.watched_count) || 0) * unit;
-          return s;
-        }, 0);
-        const fbMovieMins = me.filter((x) => x.type === 'movie' && (Number(x.watched_count) > 0 || x.list_status === 'completed')).reduce((s, x) => {
-          const direct = Number(x.watched_minutes ?? x.movie_minutes ?? x.runtime);
-          return s + (Number.isFinite(direct) && direct > 0 ? direct : 0);
-        }, 0);
+        const cur = computeLiveLibraryTotals(me);
 
-        const tvMinutes = pickStatNum(raw, ['tv_minutes', 'shows_minutes'], fbTvMins);
-        const movieMinutes = pickStatNum(raw, ['movie_minutes', 'movies_minutes'], fbMovieMins);
+        let tvMinutes = pickStatNum(raw, ['tv_minutes', 'shows_minutes'], cur.tvMins);
+        let movieMinutes = pickStatNum(raw, ['movie_minutes', 'movies_minutes'], cur.movieMins);
         let totalMinutes = pickStatNum(raw, ['total_minutes', 'watch_minutes'], tvMinutes + movieMinutes);
         if (totalMinutes === 0 && (tvMinutes + movieMinutes) > 0) totalMinutes = tvMinutes + movieMinutes;
-        const showsCount = pickStatNum(raw, ['watched_series', 'shows_count', 'tv_shows_count', 'total_tv'], fbShows);
-        const episodesWatched = pickStatNum(raw, ['episodes_watched', 'watched_episodes', 'episodes_count'], fbEps);
-        const moviesWatched = pickStatNum(raw, ['movies_watched', 'watched_movies', 'movies_count'], fbMovies);
+        let showsCount = pickStatNum(raw, ['watched_series', 'shows_count', 'tv_shows_count', 'total_tv'], cur.shows);
+        let episodesWatched = pickStatNum(raw, ['episodes_watched', 'watched_episodes', 'episodes_count'], cur.eps);
+        let moviesWatched = pickStatNum(raw, ['movies_watched', 'watched_movies', 'movies_count'], cur.movies);
+
+        let minsChanged = false;
+        if (raw && lib.stats_baseline && typeof lib.stats_baseline === 'object') {
+          const base = lib.stats_baseline;
+          const dShows = cur.shows - (Number(base.shows) || 0);
+          const dEps = cur.eps - (Number(base.eps) || 0);
+          const dMovies = cur.movies - (Number(base.movies) || 0);
+          const dTvMins = cur.tvMins - (Number(base.tvMins) || 0);
+          const dMovieMins = cur.movieMins - (Number(base.movieMins) || 0);
+          minsChanged = (dTvMins !== 0 || dMovieMins !== 0);
+
+          showsCount = Math.max(0, showsCount + dShows);
+          episodesWatched = Math.max(0, episodesWatched + dEps);
+          moviesWatched = Math.max(0, moviesWatched + dMovies);
+          tvMinutes = Math.max(0, tvMinutes + dTvMins);
+          movieMinutes = Math.max(0, movieMinutes + dMovieMins);
+          if (minsChanged) totalMinutes = Math.max(0, tvMinutes + movieMinutes);
+        }
 
         const rawFmt = raw && typeof raw.watch_time_formatted === 'string' ? raw.watch_time_formatted.trim() : '';
-        const watchTimeFormatted = (rawFmt && !(totalMinutes === 0 && rawFmt === '0h') && !(rawFmt === '0m' && totalMinutes > 0)) ? rawFmt : formatWatchTime(totalMinutes);
+        const watchTimeFormatted = (!minsChanged && rawFmt && !(totalMinutes === 0 && rawFmt === '0h') && !(rawFmt === '0m' && totalMinutes > 0))
+          ? rawFmt
+          : formatWatchTime(totalMinutes);
 
         return {
           total_minutes: totalMinutes,
@@ -3322,7 +3371,7 @@
         const totalWatchedEps = me.filter((x) => x.type === 'tv').reduce((s, x) => s + (x.watched_count || 0), 0);
 
         const statsHtml = `
-          <button type="button" class="btn-primary" id="pickTonightBtn" style="margin-bottom:12px;">🎲 وش نشوف الليلة؟</button>${partnerActivityHtml()}
+          ${partnerActivityHtml()}
           <div class="stats-grid" style="margin-bottom:10px;">
             <div class="stat-card">
               <div class="stat-num">${watchingItems.length}</div>
@@ -3904,11 +3953,25 @@
         inflight.set(ek, { season: sNum, episode: eNum, watched: true, seq });
 
         if (it && known) {
-          it.watched_count = Number(it.watched_count || 0) + 1;
+          const prevCount = Number(it.watched_count || 0);
+          const prevWM = Number(it.watched_minutes);
+          const curEp = list.find((e) => e.season === sNum && e.episode === eNum);
+          const cachedShow = getDetailsCache(k);
+          const epMins = firstPositiveNum(curEp?.runtime, it.next_episode?.runtime, cachedShow?.runtime, it.episode_runtime, it.avg_runtime, it.runtime);
+
+          it.watched_count = prevCount + 1;
           it.remaining_count = Math.max(0, Number(it.remaining_count || 1) - 1);
-          it.next_episode = next ? { season: next.season, episode: next.episode, name: next.name } : null;
-          delete it.watched_minutes;
-          invalidateWatchStatsLocal();
+          it.next_episode = next ? { season: next.season, episode: next.episode, name: next.name, runtime: next.runtime } : null;
+          if (epMins > 0) {
+            if (Number.isFinite(prevWM) && prevWM > 0) {
+              it.watched_minutes = prevWM + epMins;
+            } else if (prevCount === 0) {
+              it.watched_minutes = epMins;
+            } else {
+              const unit = firstPositiveNum(it.episode_runtime, it.avg_runtime, it.runtime);
+              if (unit > 0) it.watched_minutes = prevCount * unit + epMins;
+            }
+          }
           recomputeSharedLocal();
           saveCache();
         } else {
@@ -3937,7 +4000,7 @@
               setCached(false);
               if (prevSnap && it) {
                 Object.assign(it, prevSnap);
-                invalidateWatchStatsLocal();
+                if (prevSnap.watched_minutes === undefined) delete it.watched_minutes;
                 recomputeSharedLocal();
                 saveCache();
               }
@@ -4828,6 +4891,9 @@
         state.settingsConfirmLogout = false;
         const root = $('#modalRoot');
         if (root) root.innerHTML = '';
+        const shouldRerender = modalViewDirty;
+        modalViewDirty = false;
+        if (shouldRerender && state.tab !== 'search') renderCurrentView();
         if (modalBackTimer) { clearTimeout(modalBackTimer); modalBackTimer = null; }
         if (modalHistoryPushed) {
           if (fromPop) {
@@ -5137,6 +5203,7 @@
             draftNotes.clear();
             localEpReviews = {};
             completePromptKey = '';
+            modalViewDirty = false;
             lastPrefetchAt = 0;
             searchSeq += 1;
             detailOpenSeq += 1;
@@ -5154,12 +5221,11 @@
             state.tab = 'home';
             state.syncing = false;
             state.syncError = '';
-            state.library = { user: '', partner: '', server_date: '', synced_at: '', backend_version: '', me: [], partner_items: [], shared: [], partner_activity: [], stats: null, my_stats: null, user_stats: null };
+            state.library = { user: '', partner: '', server_date: '', synced_at: '', backend_version: '', me: [], partner_items: [], shared: [], partner_activity: [], stats: null, my_stats: null, user_stats: null, stats_baseline: null };
             state.libFilterType = 'all';
             state.libFilterStatus = 'all';
             state.libSort = 'recent';
             state.libQuery = '';
-            state.lastPick = '';
             state.sharedSubTab = 'shared';
             state.partnerFilterStatus = 'all';
             state.searchQuery = '';
@@ -5192,11 +5258,7 @@
             return;
           }
 
-          // Extras: tonight picker, backup, restore, clear library query
-          if (target.closest('#pickTonightBtn')) {
-            pickTonight();
-            return;
-          }
+          // Extras: backup, restore, clear library query
           if (target.closest('#backupBtn')) {
             downloadBackup();
             return;
@@ -5841,24 +5903,11 @@
         });
       }
 
-      // ===== Extras: tonight picker, library search, backup =====
+      // ===== Extras: library search, backup =====
       function partnerActivityHtml() {
         const list = (state.library.partner_activity || []).slice(0, 3);
         if (!list.length) return '';
         return `<div class="section-head"><h2 class="section-title"><span class="dot"></span>آخر مشاهدات ${esc(userLabel(partnerKey()))}</h2></div><div class="card-list" style="margin-bottom:14px;">${list.map((a) => `<div class="glass-card" role="button" tabindex="0" data-open-detail="${Number(a.tmdb_id)}" data-type="${a.type === 'movie' ? 'movie' : 'tv'}" style="cursor:pointer;"><div class="media-title" dir="auto">${esc(a.title)}</div><div class="upnext-meta">${a.type === 'tv' ? `<span class="ltr">S${pad2(a.season)} · E${pad2(a.episode)}</span>` : '<span>فيلم</span>'}<span class="ltr">${esc(String(a.watched_at || '').slice(0, 10))}</span></div></div>`).join('')}</div>`;
-      }
-      function pickTonight() {
-        const open = (x) => x && (x.list_status === 'planned' || x.list_status === 'watching');
-        const partner = new Map((state.library.partner_items || []).map((x) => [itemKey(x.type, x.tmdb_id), x]));
-        const mine = (state.library.me || []).filter((x) => open(x) && !(x.type === 'tv' && x.total_aired_episodes !== null && x.total_aired_episodes !== undefined && x.total_aired_episodes !== '' && (Number(x.total_aired_episodes) === 0 || (Number(x.total_aired_episodes) > 0 && Number(x.watched_count || 0) >= Number(x.total_aired_episodes)))) && !(x.type === 'movie' && (x.watched_count > 0 || x.days_until_next > 0)));
-        const together = mine.filter((x) => open(partner.get(itemKey(x.type, x.tmdb_id))));
-        let pool = together.length ? together : mine;
-        if (!pool.length) { showToast('أضف أعمالاً لقائمة الانتظار أولاً'); return; }
-        if (pool.length > 1) pool = pool.filter((x) => itemKey(x.type, x.tmdb_id) !== state.lastPick);
-        const it = pool[Math.floor(Math.random() * pool.length)];
-        state.lastPick = itemKey(it.type, it.tmdb_id);
-        showToast(together.length ? 'اختيار من قائمتكم المشتركة 🍿' : 'اختيار من قائمتك 🍿', 'ok');
-        openDetail(it.tmdb_id, it.type);
       }
       function filterLibrary() {
         if (state.tab !== 'library') return;

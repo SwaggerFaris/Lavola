@@ -1,6 +1,6 @@
-/* Lavola Service Worker v1.2.4 */
+/* Lavola Service Worker v1.2.5 */
 const CACHE_PREFIX = 'lavola-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v1.2.4`;
+const CACHE_NAME = `${CACHE_PREFIX}v1.2.5`;
 
 const CORE_ASSETS = [
   './',
