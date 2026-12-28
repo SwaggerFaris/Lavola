@@ -2174,7 +2174,7 @@
       const STORE_CACHE = 'lavola_cache_v1';
       const STORE_DETAILS_CACHE = 'lavola_details_cache_v1';
       const STORE_EP_REVIEWS = 'lavola_ep_reviews_v1';
-      const APP_VERSION = '1.2.3';
+      const APP_VERSION = '1.2.4';
       const DETAILS_CACHE_MAX = 20;
       const SEARCH_CACHE_MAX = 40;
       const WATCH_BATCH_DEBOUNCE_MS = 450;
@@ -2269,6 +2269,8 @@
       let searchAbortCtrl = null;
       let searchSeq = 0;
       let detailOpenSeq = 0;
+      let sessionEpoch = 0;
+      let modalBackTimer = null;
       let lastSyncAttemptAt = 0;
       let modalSyncHideTimer = null;
       let toastTimer = null;
@@ -2417,6 +2419,7 @@
       }
 
       function saveCache() {
+        if (!state.cfg) return;
         try {
           localStorage.setItem(STORE_CACHE, JSON.stringify(state.library));
         } catch (_) {}
@@ -2465,6 +2468,7 @@
       }
 
       function saveDetailsCache() {
+        if (!state.cfg) return;
         try {
           const entries = Array.from(detailsCache.entries())
             .sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0))
@@ -2508,6 +2512,7 @@
       }
 
       function saveLocalEpReviews() {
+        if (!state.cfg) return;
         try {
           localStorage.setItem(STORE_EP_REVIEWS, JSON.stringify(localEpReviews));
         } catch (_) {}
@@ -2639,6 +2644,7 @@
           const batchMap = pendingWatchBatch.get(k);
           const inflightMap = pendingWatchInflight.get(k);
           const revPendingMap = pendingEpisodeReviews.get(k);
+          let staleReviewsRemoved = false;
           d.seasons.forEach((s) => {
             (s.episodes || []).forEach((ep) => {
               const ek = `${ep.season}-${ep.episode}`;
@@ -2649,9 +2655,14 @@
               ep.partner_note = srvRev.partner_note;
 
               const locRev = getLocalEpReview(d.tmdb_id, ep.season, ep.episode);
-              if (locRev && (!locRev.synced || (ep.my_rating === '' && ep.my_note === '' && (locRev.rating !== '' || locRev.note !== '')))) {
-                ep.my_rating = locRev.rating;
-                ep.my_note = locRev.note;
+              if (locRev) {
+                if (!locRev.synced || !state.caps.epReview) {
+                  ep.my_rating = locRev.rating;
+                  ep.my_note = locRev.note;
+                } else if (ep.my_rating === '' && ep.my_note === '' && (locRev.rating !== '' || locRev.note !== '')) {
+                  delete localEpReviews[epReviewStoreKey(d.tmdb_id, ep.season, ep.episode)];
+                  staleReviewsRemoved = true;
+                }
               }
               if (revPendingMap && revPendingMap.has(ek)) {
                 const rp = revPendingMap.get(ek);
@@ -2666,6 +2677,7 @@
               }
             });
           });
+          if (staleReviewsRemoved) saveLocalEpReviews();
           const avgInfo = computeEpisodeRatingAverage(d);
           if (d.me && avgInfo.count > 0 && (!fOverlay || fOverlay.rating === undefined)) {
             d.me.ep_rating_avg = avgInfo.avg;
@@ -2763,6 +2775,7 @@
       // Serial per-item queue so rapid clicks update UI instantaneously while
       // Apps Script writes run cleanly in exact tap order without race overwrites
       function enqueueItemMutation(k, workerFn, opts = {}) {
+        const myEpoch = sessionEpoch;
         const prevPending = itemPending.get(k) || 0;
         itemPending.set(k, prevPending + 1);
         if (isCurrentDetail(k)) {
@@ -2771,13 +2784,16 @@
 
         const prevChain = itemQueues.get(k) || Promise.resolve();
         const nextChain = prevChain.catch(() => {}).then(async () => {
+          if (myEpoch !== sessionEpoch || !state.cfg) return;
           let failed = false;
           try {
             const res = await workerFn();
+            if (myEpoch !== sessionEpoch || !state.cfg) return;
             if (res && res.item) {
               itemLastServer.set(k, res.item);
             }
           } catch (err) {
+            if (myEpoch !== sessionEpoch || !state.cfg) return;
             failed = true;
             if (opts.onError) opts.onError(err);
             else showToast(err.message || 'تعذّر الحفظ', 'err');
@@ -2785,6 +2801,7 @@
               setModalSyncPill('تعذّر الحفظ', 'err', 2600);
             }
           } finally {
+            if (myEpoch !== sessionEpoch || !state.cfg) return;
             const left = Math.max(0, (itemPending.get(k) || 1) - 1);
             itemPending.set(k, left);
             if (left === 0) {
@@ -2871,6 +2888,12 @@
         state.library.shared = shared;
       }
 
+      function invalidateWatchStatsLocal() {
+        state.library.stats = null;
+        state.library.my_stats = null;
+        state.library.user_stats = null;
+      }
+
       function upsertMyItemLocal(item) {
         if (!item) return;
         const k = itemKey(item.type, item.tmdb_id);
@@ -2878,6 +2901,7 @@
         if (idx >= 0) state.library.me[idx] = item;
         else state.library.me.unshift(item);
         state.library.me.sort((a, b) => (a.updated_at < b.updated_at ? 1 : (a.updated_at > b.updated_at ? -1 : 0)));
+        invalidateWatchStatsLocal();
         recomputeSharedLocal();
         saveCache();
       }
@@ -2886,6 +2910,13 @@
         const it = inMyLibrary(tmdbId, type);
         if (!it) return;
         Object.assign(it, patch);
+        const affectsStats = Object.keys(patch).some((key) => key !== 'rating' && key !== 'episode_avg_rating');
+        if (affectsStats) {
+          invalidateWatchStatsLocal();
+          if ('watched_count' in patch && !('watched_minutes' in patch)) {
+            delete it.watched_minutes;
+          }
+        }
         recomputeSharedLocal();
         saveCache();
       }
@@ -2893,6 +2924,7 @@
       function removeMyItemLocal(tmdbId, type) {
         const k = itemKey(type, tmdbId);
         state.library.me = state.library.me.filter((x) => itemKey(x.type, x.tmdb_id) !== k);
+        invalidateWatchStatsLocal();
         recomputeSharedLocal();
         saveCache();
       }
@@ -2907,6 +2939,7 @@
       // =====================================================================
       async function syncLibrary(silent = false, opts = {}) {
         if (state.syncing || !state.cfg) return;
+        const myEpoch = sessionEpoch;
         state.syncing = true;
         lastSyncAttemptAt = Date.now();
         state.syncError = '';
@@ -2914,6 +2947,8 @@
         updateSyncUI();
         try {
           const data = await apiCall('get_library', { scope: 'both' });
+          if (myEpoch !== sessionEpoch || !state.cfg) return;
+          const prevMeMap = new Map((state.library.me || []).map((x) => [itemKey(x.type, x.tmdb_id), x]));
           const nextVer = data.version || data.backend_version || state.library.backend_version || '';
           state.library = {
             user: data.user,
@@ -2929,38 +2964,63 @@
             my_stats: (data.my_stats && typeof data.my_stats === 'object') ? data.my_stats : null,
             user_stats: (data.user_stats && typeof data.user_stats === 'object') ? data.user_stats : null
           };
+          let overlayAffectsStats = false;
           pendingFieldOverlay.forEach((ov, k) => {
             const [t, idStr] = k.split(':');
             const patch = {};
-            if (ov.list_status !== undefined) patch.list_status = ov.list_status;
+            if (ov.list_status !== undefined) {
+              patch.list_status = ov.list_status;
+              overlayAffectsStats = true;
+            }
             if (ov.rating !== undefined) {
               patch.rating = ov.rating;
               if (t === 'tv') patch.episode_avg_rating = ov.rating === '' ? null : ov.rating;
             }
-            if (ov.movieWatched !== undefined && t === 'movie') patch.watched_count = ov.movieWatched ? 1 : 0;
+            if (ov.movieWatched !== undefined && t === 'movie') {
+              patch.watched_count = ov.movieWatched ? 1 : 0;
+              overlayAffectsStats = true;
+            }
             const it = inMyLibrary(Number(idStr), t);
             if (it) Object.assign(it, patch);
           });
+          state.library.me.forEach((it) => {
+            const mk = itemKey(it.type, it.tmdb_id);
+            if (it.type === 'tv' && (pendingWatchBatch.has(mk) || pendingWatchInflight.has(mk))) {
+              const prev = prevMeMap.get(mk);
+              if (prev) {
+                it.watched_count = prev.watched_count;
+                it.remaining_count = prev.remaining_count;
+                it.next_episode = prev.next_episode;
+                delete it.watched_minutes;
+                overlayAffectsStats = true;
+              }
+            }
+          });
+          if (overlayAffectsStats) invalidateWatchStatsLocal();
           recomputeSharedLocal();
           saveCache();
           prefetchUpNext(!silent);
           syncSucceeded = true;
           if (!silent) showToast('تمت المزامنة بنجاح', 'ok');
         } catch (err) {
+          if (myEpoch !== sessionEpoch || !state.cfg) return;
           state.syncError = err.message || 'تعذّرت المزامنة';
           if (!silent) showToast(state.syncError, 'err');
         } finally {
-          state.syncing = false;
-          updateSyncUI();
-          renderCurrentView();
-          if (syncSucceeded && !opts.skipRetryReviews) {
-            flushUnsyncedEpReviews();
+          if (myEpoch === sessionEpoch) {
+            state.syncing = false;
+            updateSyncUI();
+            renderCurrentView();
+            if (syncSucceeded && !opts.skipRetryReviews) {
+              flushUnsyncedEpReviews();
+            }
           }
         }
       }
 
       async function flushUnsyncedEpReviews() {
         if (syncingEpReviews || !state.cfg || !state.caps.epReview) return;
+        const myEpoch = sessionEpoch;
         const userPrefix = `${state.cfg.user}:`;
         const pending = Object.entries(localEpReviews)
           .filter(([sk, entry]) => sk.startsWith(userPrefix) && entry && entry.synced === false);
@@ -2972,7 +3032,7 @@
 
         try {
           for (const [sk, entry] of pending) {
-            if (!state.cfg || !state.caps.epReview) break;
+            if (myEpoch !== sessionEpoch || !state.cfg || !state.caps.epReview) break;
             const parts = sk.split(':');
             const tmdbId = Number(parts[1]);
             const epParts = String(parts[2] || '').split('-');
@@ -2987,7 +3047,7 @@
 
             const snapTs = entry.ts;
             await enqueueItemMutation(k, async () => {
-              if (!state.caps.epReview || localEpReviews[sk]?.ts !== snapTs) return null;
+              if (myEpoch !== sessionEpoch || !state.cfg || !state.caps.epReview || localEpReviews[sk]?.ts !== snapTs) return null;
               try {
                 const res = await apiCall('save_episode_review', {
                   tmdb_id: tmdbId,
@@ -2998,6 +3058,7 @@
                   note: entry.note,
                   include_item: true
                 });
+                if (myEpoch !== sessionEpoch || !state.cfg) return null;
                 if (localEpReviews[sk]?.ts === snapTs) {
                   setLocalEpReview(tmdbId, season, episode, entry.rating, entry.note, true);
                   syncedCount += 1;
@@ -3021,11 +3082,11 @@
             }, { onError: () => {} });
           }
 
-          if (syncedCount > 0 && needFollowupSync && state.cfg) {
+          if (syncedCount > 0 && needFollowupSync && myEpoch === sessionEpoch && state.cfg) {
             await syncLibrary(true, { skipRetryReviews: true });
           }
         } finally {
-          syncingEpReviews = false;
+          if (myEpoch === sessionEpoch) syncingEpReviews = false;
         }
       }
 
@@ -3070,22 +3131,26 @@
       let prefetching = false;
       async function prefetchUpNext(force = false) {
         if (prefetching || !state.cfg || state.detail) return;
+        const myEpoch = sessionEpoch;
         if (!force && Date.now() - lastPrefetchAt < PREFETCH_COOLDOWN_MS) return;
         prefetching = true;
         lastPrefetchAt = Date.now();
         try {
           const list = (state.library.me || []).filter((x) => x.type === 'tv' && x.list_status === 'watching' && x.next_episode).slice(0, 8);
           for (const it of list) {
-            if (state.detail) break;
+            if (myEpoch !== sessionEpoch || !state.cfg || state.detail) break;
             const k = itemKey('tv', it.tmdb_id);
             const isBusy = () => Boolean(itemPending.get(k) || pendingWatchBatch.has(k) || pendingWatchInflight.has(k) || pendingEpisodeReviews.has(k));
             if (isBusy()) continue;
             const first = airedUnwatched(k)[0];
             if (first && first.season === it.next_episode.season && first.episode === it.next_episode.episode) continue;
             const res = await apiCall('get_show_details', { tmdb_id: Number(it.tmdb_id), type: 'tv' });
+            if (myEpoch !== sessionEpoch || !state.cfg) break;
             if (!isBusy()) putDetailsCache(k, res);
           }
-        } catch (_) { /* optional speed-up only */ } finally { prefetching = false; }
+        } catch (_) { /* optional speed-up only */ } finally {
+          if (myEpoch === sessionEpoch) prefetching = false;
+        }
       }
 
       function renderCurrentView() {
@@ -3159,7 +3224,7 @@
               ? lib.user_stats
               : (lib.stats && typeof lib.stats === 'object' && !lib.stats.partner ? lib.stats : null)));
 
-        const fbShows = me.filter((x) => x.type === 'tv').length;
+        const fbShows = me.filter((x) => x.type === 'tv' && Number(x.watched_count) > 0).length;
         const fbEps = me.filter((x) => x.type === 'tv').reduce((s, x) => s + (Number(x.watched_count) || 0), 0);
         const fbMovies = me.filter((x) => x.type === 'movie' && (Number(x.watched_count) > 0 || x.list_status === 'completed')).length;
         const fbTvMins = me.filter((x) => x.type === 'tv').reduce((s, x) => {
@@ -3178,12 +3243,12 @@
         const movieMinutes = pickStatNum(raw, ['movie_minutes', 'movies_minutes'], fbMovieMins);
         let totalMinutes = pickStatNum(raw, ['total_minutes', 'watch_minutes'], tvMinutes + movieMinutes);
         if (totalMinutes === 0 && (tvMinutes + movieMinutes) > 0) totalMinutes = tvMinutes + movieMinutes;
-        const showsCount = pickStatNum(raw, ['shows_count', 'tv_shows_count', 'total_tv'], fbShows);
+        const showsCount = pickStatNum(raw, ['watched_series', 'shows_count', 'tv_shows_count', 'total_tv'], fbShows);
         const episodesWatched = pickStatNum(raw, ['episodes_watched', 'watched_episodes', 'episodes_count'], fbEps);
         const moviesWatched = pickStatNum(raw, ['movies_watched', 'watched_movies', 'movies_count'], fbMovies);
 
         const rawFmt = raw && typeof raw.watch_time_formatted === 'string' ? raw.watch_time_formatted.trim() : '';
-        const watchTimeFormatted = (rawFmt && !(rawFmt === '0m' && totalMinutes > 0)) ? rawFmt : formatWatchTime(totalMinutes);
+        const watchTimeFormatted = (rawFmt && !(totalMinutes === 0 && rawFmt === '0h') && !(rawFmt === '0m' && totalMinutes > 0)) ? rawFmt : formatWatchTime(totalMinutes);
 
         return {
           total_minutes: totalMinutes,
@@ -3724,6 +3789,7 @@
         const ctrl = new AbortController();
         searchAbortCtrl = ctrl;
         const mySeq = ++searchSeq;
+        const myEpoch = sessionEpoch;
 
         state.searchBusy = true;
         state.searchDone = true;
@@ -3731,7 +3797,7 @@
 
         try {
           const data = await apiCall('search', { query: q, type: state.searchType }, null, 28000, ctrl.signal);
-          if (mySeq !== searchSeq) return;
+          if (myEpoch !== sessionEpoch || mySeq !== searchSeq || !state.cfg) return;
           const results = Array.isArray(data.results) ? data.results : [];
           if (searchCache.size >= SEARCH_CACHE_MAX) {
             const oldestKey = searchCache.keys().next().value;
@@ -3740,10 +3806,10 @@
           searchCache.set(cacheKey, results);
           state.searchResults = results;
         } catch (err) {
-          if (mySeq !== searchSeq || (err && err.isSearchCancel)) return;
+          if (myEpoch !== sessionEpoch || mySeq !== searchSeq || (err && err.isSearchCancel)) return;
           showToast(err.message || 'فشل البحث', 'err');
         } finally {
-          if (mySeq === searchSeq) {
+          if (myEpoch === sessionEpoch && mySeq === searchSeq) {
             state.searchBusy = false;
             if (searchAbortCtrl === ctrl) searchAbortCtrl = null;
             patchSearchUI();
@@ -3803,11 +3869,12 @@
         });
       }
 
-      let lastQuickTap = 0;
+      const lastQuickTapByKey = new Map();
       function quickWatchNext(tmdbId, season, episode, btnEl) {
         const k = itemKey('tv', tmdbId);
-        if (state.busyKeys.has(k) || Date.now() - lastQuickTap < 350) return;
-        lastQuickTap = Date.now();
+        const lastTap = lastQuickTapByKey.get(k) || 0;
+        if (state.busyKeys.has(k) || Date.now() - lastTap < 350) return;
+        lastQuickTapByKey.set(k, Date.now());
         haptic();
 
         const sNum = Number(season);
@@ -3817,7 +3884,7 @@
         const seq = nextSeq(epSeq, eSeqKey);
 
         const it = inMyLibrary(Number(tmdbId), 'tv');
-        const prevSnap = it ? { watched_count: it.watched_count, remaining_count: it.remaining_count, next_episode: it.next_episode } : null;
+        const prevSnap = it ? { watched_count: it.watched_count, remaining_count: it.remaining_count, next_episode: it.next_episode, watched_minutes: it.watched_minutes } : null;
         const list = airedUnwatched(k);
         const known = list.some((e) => e.season === sNum && e.episode === eNum);
         const next = list.find((e) => e.season > sNum || (e.season === sNum && e.episode > eNum));
@@ -3840,6 +3907,8 @@
           it.watched_count = Number(it.watched_count || 0) + 1;
           it.remaining_count = Math.max(0, Number(it.remaining_count || 1) - 1);
           it.next_episode = next ? { season: next.season, episode: next.episode, name: next.name } : null;
+          delete it.watched_minutes;
+          invalidateWatchStatsLocal();
           recomputeSharedLocal();
           saveCache();
         } else {
@@ -3868,6 +3937,7 @@
               setCached(false);
               if (prevSnap && it) {
                 Object.assign(it, prevSnap);
+                invalidateWatchStatsLocal();
                 recomputeSharedLocal();
                 saveCache();
               }
@@ -4158,11 +4228,13 @@
       async function openDetail(tmdbId, type) {
         const k = itemKey(type, tmdbId);
         const myOpenSeq = ++detailOpenSeq;
+        const myEpoch = sessionEpoch;
         document.body.classList.add('modal-open');
         state.detailConfirmDelete = false;
         state.detailRefreshing = false;
         state.openEpReviewKey = '';
         completePromptKey = '';
+        if (modalBackTimer) { clearTimeout(modalBackTimer); modalBackTimer = null; }
         if (!modalHistoryPushed) {
           history.pushState({ lavolaModal: true }, '');
           modalHistoryPushed = true;
@@ -4182,7 +4254,7 @@
 
         try {
           const data = await apiCall('get_show_details', { tmdb_id: Number(tmdbId), type }, null, 40000);
-          if (myOpenSeq !== detailOpenSeq || !state.detail || itemKey(state.detail.type, state.detail.tmdb_id) !== k) return;
+          if (myEpoch !== sessionEpoch || !state.cfg || myOpenSeq !== detailOpenSeq || !state.detail || itemKey(state.detail.type, state.detail.tmdb_id) !== k) return;
 
           const hadCached = Boolean(cached);
           const prevSeason = state.detailSeason;
@@ -4203,7 +4275,7 @@
           renderDetailModal();
           setModalSyncPill('', 'busy', 0);
         } catch (err) {
-          if (myOpenSeq !== detailOpenSeq) return;
+          if (myEpoch !== sessionEpoch || myOpenSeq !== detailOpenSeq) return;
           if (cached && state.detail && itemKey(state.detail.type, state.detail.tmdb_id) === k) {
             setModalSyncPill('نسخة محفوظة', 'err', 2600);
             showToast(err.message || 'تُعرض النسخة المحفوظة حالياً', 'err');
@@ -4534,18 +4606,23 @@
         }
         revMap.set(ek, { rating: cleanR, note: cleanN, seq });
 
+        const myEpoch = sessionEpoch;
         // Auto-calculate show average from rated episodes and update local card
         const avgInfo = computeEpisodeRatingAverage(d);
         const nextShowRating = avgInfo.count > 0 ? avgInfo.avg : '';
+        const prevShowRating = d.me.rating !== undefined && d.me.rating !== null ? d.me.rating : '';
+        const ratingChanged = String(nextShowRating) !== String(prevShowRating);
         const rSeqKey = `${k}:rating`;
-        const rSeq = nextSeq(fieldSeq, rSeqKey);
+        const rSeq = ratingChanged ? nextSeq(fieldSeq, rSeqKey) : null;
         d.me.ep_rating_avg = avgInfo.avg;
         d.me.ep_rating_count = avgInfo.count;
-        d.me.rating = nextShowRating;
-        patchRatingUI(nextShowRating);
+        if (ratingChanged) {
+          d.me.rating = nextShowRating;
+          patchRatingUI(nextShowRating);
+          patchLocalLibraryFields(d.tmdb_id, 'tv', { rating: nextShowRating, episode_avg_rating: avgInfo.count > 0 ? avgInfo.avg : null });
+          setPendingFieldKey(k, 'rating', nextShowRating);
+        }
         patchRatingAvgBadge(d);
-        patchLocalLibraryFields(d.tmdb_id, 'tv', { rating: nextShowRating, episode_avg_rating: avgInfo.count > 0 ? avgInfo.avg : null });
-        setPendingFieldKey(k, 'rating', nextShowRating);
         if (state.tab !== 'search') renderCurrentView();
 
         haptic();
@@ -4596,17 +4673,19 @@
             }
           }
 
-          if (syncedReview) {
+          if (myEpoch !== sessionEpoch || !state.cfg) return null;
+          if (syncedReview && epSeq.get(revSeqKey) === seq) {
             setLocalEpReview(d.tmdb_id, season, episode, cleanR, cleanN, true);
           }
 
           let avgRes = null;
-          if (fieldSeq.get(rSeqKey) === rSeq) {
+          if (ratingChanged && fieldSeq.get(rSeqKey) === rSeq) {
             avgRes = await apiCall('update_item', {
               tmdb_id: Number(d.tmdb_id),
               type: 'tv',
               rating: nextShowRating
             });
+            if (myEpoch !== sessionEpoch || !state.cfg) return null;
             if (fieldSeq.get(rSeqKey) === rSeq) clearPendingFieldKey(k, 'rating');
           }
 
@@ -4617,25 +4696,28 @@
           }
 
           if (isCurrentDetail(k)) {
-            const stEl = document.querySelector(`[data-ep-drawer-status="${ek}"]`);
-            if (stEl) {
-              stEl.textContent = syncedReview ? 'تم الحفظ ✓' : 'محفوظ محلياً على جهازك ✓';
-              stEl.className = `ep-drawer-status ${syncedReview ? 'ok' : 'local'}`;
+            if (epSeq.get(revSeqKey) === seq) {
+              const stEl = document.querySelector(`[data-ep-drawer-status="${ek}"]`);
+              if (stEl) {
+                stEl.textContent = syncedReview ? 'تم الحفظ ✓' : 'محفوظ محلياً على جهازك ✓';
+                stEl.className = `ep-drawer-status ${syncedReview ? 'ok' : 'local'}`;
+              }
             }
             putDetailsCache(k, state.detail);
           }
           return avgRes || revRes;
         }, {
           onError: (err) => {
+            if (myEpoch !== sessionEpoch || !state.cfg) return;
             const rm = pendingEpisodeReviews.get(k);
             if (rm && rm.get(ek)?.seq === seq) {
               rm.delete(ek);
               if (rm.size === 0) pendingEpisodeReviews.delete(k);
             }
-            if (fieldSeq.get(rSeqKey) === rSeq) {
+            if (ratingChanged && fieldSeq.get(rSeqKey) === rSeq) {
               clearPendingFieldKey(k, 'rating');
             }
-            if (isCurrentDetail(k)) {
+            if (isCurrentDetail(k) && epSeq.get(revSeqKey) === seq) {
               const stEl = document.querySelector(`[data-ep-drawer-status="${ek}"]`);
               if (stEl) {
                 stEl.textContent = syncedReview ? 'تم حفظ الرأي (تعذّر تحديث المتوسط)' : 'حُفظ محلياً (فشلت المزامنة)';
@@ -4655,6 +4737,7 @@
         state.detail = null;
         completePromptKey = '';
         state.settingsConfirmLogout = false;
+        if (modalBackTimer) { clearTimeout(modalBackTimer); modalBackTimer = null; }
         if (!modalHistoryPushed) {
           history.pushState({ lavolaModal: true }, '');
           modalHistoryPushed = true;
@@ -4745,10 +4828,18 @@
         state.settingsConfirmLogout = false;
         const root = $('#modalRoot');
         if (root) root.innerHTML = '';
+        if (modalBackTimer) { clearTimeout(modalBackTimer); modalBackTimer = null; }
         if (modalHistoryPushed) {
-          modalHistoryPushed = false;
-          if (!fromPop) {
-            try { history.back(); } catch (_) {}
+          if (fromPop) {
+            modalHistoryPushed = false;
+          } else {
+            modalBackTimer = setTimeout(() => {
+              modalBackTimer = null;
+              if (!$('#modalRoot')?.innerHTML && modalHistoryPushed) {
+                modalHistoryPushed = false;
+                try { history.back(); } catch (_) {}
+              }
+            }, 0);
           }
         }
       }
@@ -4819,6 +4910,7 @@
           try {
             const pingRes = await apiCall('ping', {}, candidate);
             saveCfg(candidate);
+            sessionEpoch += 1;
             state.caps = { batchWatched: true, epReview: true };
             state.epReviewLocalNotified = false;
             loadDetailsCache();
@@ -5022,6 +5114,8 @@
             modalSyncHideTimer = null;
             clearTimeout(toastTimer);
             toastTimer = null;
+            clearTimeout(modalBackTimer);
+            modalBackTimer = null;
             pendingWatchTimers.forEach((t) => clearTimeout(t));
             pendingWatchTimers.clear();
             pendingWatchBatch.clear();
@@ -5030,6 +5124,8 @@
             pendingFieldOverlay.clear();
             deletingKeys.clear();
             syncingEpReviews = false;
+            prefetching = false;
+            lastQuickTapByKey.clear();
             revealedPartnerSpoilers.clear();
             itemQueues.clear();
             itemPending.clear();
@@ -5044,6 +5140,7 @@
             lastPrefetchAt = 0;
             searchSeq += 1;
             detailOpenSeq += 1;
+            sessionEpoch += 1;
             lastSyncAttemptAt = 0;
 
             try {
@@ -5251,6 +5348,7 @@
 
           // Refresh metadata from TMDB (disables only this button, preserves scroll)
           if (target.closest('#detailRefreshBtn') && !state.detailRefreshing) {
+            const myEpoch = sessionEpoch;
             state.detailRefreshing = true;
             const refBtn = $('#detailRefreshBtn');
             if (refBtn) {
@@ -5260,9 +5358,14 @@
             setModalSyncPill('تحديث من TMDB...', 'busy', 0);
             try {
               flushWatchBatch(k, d.tmdb_id);
+              const pendingQ = itemQueues.get(k);
+              if (pendingQ) await pendingQ.catch(() => {});
+              if (myEpoch !== sessionEpoch || !state.cfg) return;
               const res = await apiCall('refresh_show', { tmdb_id: d.tmdb_id, type: d.type }, null, 45000);
+              if (myEpoch !== sessionEpoch || !state.cfg) return;
               if (res.item) upsertMyItemLocal(res.item);
               const fresh = await apiCall('get_show_details', { tmdb_id: d.tmdb_id, type: d.type }, null, 45000);
+              if (myEpoch !== sessionEpoch || !state.cfg) return;
               putDetailsCache(k, fresh);
               applyDetailOverlays(fresh);
               if (isCurrentDetail(k)) {
@@ -5270,12 +5373,15 @@
                 setModalSyncPill('تم التحديث ✓', 'ok', 1800);
               }
             } catch (err) {
+              if (myEpoch !== sessionEpoch || !state.cfg) return;
               showToast(err.message || 'تعذّر التحديث', 'err');
               if (isCurrentDetail(k)) setModalSyncPill('فشل التحديث', 'err', 2400);
             } finally {
-              state.detailRefreshing = false;
-              if (isCurrentDetail(k)) renderDetailModal();
-              renderCurrentView();
+              if (myEpoch === sessionEpoch) {
+                state.detailRefreshing = false;
+                if (isCurrentDetail(k)) renderDetailModal();
+                renderCurrentView();
+              }
             }
             return;
           }
@@ -5329,6 +5435,7 @@
           }
 
           if (target.closest('#completeAllEpsYesBtn') && d.type === 'tv' && d.me && d.me.in_library) {
+            const myEpoch = sessionEpoch;
             completePromptKey = '';
             flushWatchBatch(k, d.tmdb_id);
             const seasonsToMark = (d.seasons || []).filter((s) => s.season > 0 && (s.episodes || []).some((ep) => ep.is_aired && !ep.watched_by_me));
@@ -5352,9 +5459,28 @@
 
             enqueueItemMutation(k, async () => {
               let lastRes = null;
+              if (state.caps.batchWatched) {
+                try {
+                  lastRes = await apiCall('batch_watched', {
+                    tmdb_id: d.tmdb_id,
+                    type: 'tv',
+                    all: true,
+                    watched: true,
+                    only_aired: true
+                  }, null, 45000);
+                  if (myEpoch !== sessionEpoch || !state.cfg) return null;
+                  if (isCurrentDetail(k)) putDetailsCache(k, state.detail);
+                  return lastRes;
+                } catch (batchErr) {
+                  if (!isUnsupportedActionError(batchErr)) throw batchErr;
+                  state.caps.batchWatched = false;
+                }
+              }
               for (const sObj of seasonsToMark) {
+                if (myEpoch !== sessionEpoch || !state.cfg) return null;
                 lastRes = await apiCall('mark_season', { tmdb_id: d.tmdb_id, season: sObj.season, watched: true }, null, 45000);
               }
+              if (myEpoch !== sessionEpoch || !state.cfg) return null;
               if (isCurrentDetail(k)) putDetailsCache(k, state.detail);
               return lastRes;
             }, {
@@ -5368,8 +5494,9 @@
                 }
                 showToast(err.message || 'تعذّر تحديد جميع الحلقات', 'err');
                 setTimeout(async () => {
+                  if (myEpoch !== sessionEpoch || !state.cfg) return;
                   await syncLibrary(true);
-                  if (isCurrentDetail(k)) openDetail(d.tmdb_id, d.type);
+                  if (myEpoch === sessionEpoch && isCurrentDetail(k)) openDetail(d.tmdb_id, d.type);
                 }, 0);
               }
             });
