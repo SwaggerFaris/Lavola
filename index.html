@@ -2174,7 +2174,7 @@
       const STORE_CACHE = 'lavola_cache_v1';
       const STORE_DETAILS_CACHE = 'lavola_details_cache_v1';
       const STORE_EP_REVIEWS = 'lavola_ep_reviews_v1';
-      const APP_VERSION = '1.2.2';
+      const APP_VERSION = '1.2.3';
       const DETAILS_CACHE_MAX = 20;
       const SEARCH_CACHE_MAX = 40;
       const WATCH_BATCH_DEBOUNCE_MS = 450;
@@ -2272,6 +2272,8 @@
       let lastSyncAttemptAt = 0;
       let modalSyncHideTimer = null;
       let toastTimer = null;
+      const deletingKeys = new Set();
+      let syncingEpReviews = false;
 
       // =====================================================================
       // Helpers
@@ -2903,11 +2905,12 @@
       // =====================================================================
       // Sync
       // =====================================================================
-      async function syncLibrary(silent = false) {
+      async function syncLibrary(silent = false, opts = {}) {
         if (state.syncing || !state.cfg) return;
         state.syncing = true;
         lastSyncAttemptAt = Date.now();
         state.syncError = '';
+        let syncSucceeded = false;
         updateSyncUI();
         try {
           const data = await apiCall('get_library', { scope: 'both' });
@@ -2941,6 +2944,7 @@
           recomputeSharedLocal();
           saveCache();
           prefetchUpNext(!silent);
+          syncSucceeded = true;
           if (!silent) showToast('تمت المزامنة بنجاح', 'ok');
         } catch (err) {
           state.syncError = err.message || 'تعذّرت المزامنة';
@@ -2949,6 +2953,79 @@
           state.syncing = false;
           updateSyncUI();
           renderCurrentView();
+          if (syncSucceeded && !opts.skipRetryReviews) {
+            flushUnsyncedEpReviews();
+          }
+        }
+      }
+
+      async function flushUnsyncedEpReviews() {
+        if (syncingEpReviews || !state.cfg || !state.caps.epReview) return;
+        const userPrefix = `${state.cfg.user}:`;
+        const pending = Object.entries(localEpReviews)
+          .filter(([sk, entry]) => sk.startsWith(userPrefix) && entry && entry.synced === false);
+        if (pending.length === 0) return;
+
+        syncingEpReviews = true;
+        let syncedCount = 0;
+        let needFollowupSync = false;
+
+        try {
+          for (const [sk, entry] of pending) {
+            if (!state.cfg || !state.caps.epReview) break;
+            const parts = sk.split(':');
+            const tmdbId = Number(parts[1]);
+            const epParts = String(parts[2] || '').split('-');
+            const season = Number(epParts[0]);
+            const episode = Number(epParts[1]);
+            if (!tmdbId || Number.isNaN(season) || season < 0 || !episode) continue;
+
+            const k = itemKey('tv', tmdbId);
+            const ek = `${season}-${episode}`;
+            if (!inMyLibrary(tmdbId, 'tv') || state.busyKeys.has(k) || deletingKeys.has(k)) continue;
+            if (pendingEpisodeReviews.get(k)?.has(ek)) continue;
+
+            const snapTs = entry.ts;
+            await enqueueItemMutation(k, async () => {
+              if (!state.caps.epReview || localEpReviews[sk]?.ts !== snapTs) return null;
+              try {
+                const res = await apiCall('save_episode_review', {
+                  tmdb_id: tmdbId,
+                  type: 'tv',
+                  season,
+                  episode,
+                  rating: entry.rating,
+                  note: entry.note,
+                  include_item: true
+                });
+                if (localEpReviews[sk]?.ts === snapTs) {
+                  setLocalEpReview(tmdbId, season, episode, entry.rating, entry.note, true);
+                  syncedCount += 1;
+                  if (!res || !res.item) needFollowupSync = true;
+                  if (isCurrentDetail(k)) {
+                    const stEl = document.querySelector(`[data-ep-drawer-status="${ek}"]`);
+                    if (stEl) {
+                      stEl.textContent = 'تم الحفظ ✓';
+                      stEl.className = 'ep-drawer-status ok';
+                    }
+                    putDetailsCache(k, state.detail);
+                  }
+                }
+                return res;
+              } catch (err) {
+                if (isUnsupportedActionError(err)) {
+                  state.caps.epReview = false;
+                }
+                return null;
+              }
+            }, { onError: () => {} });
+          }
+
+          if (syncedCount > 0 && needFollowupSync && state.cfg) {
+            await syncLibrary(true, { skipRetryReviews: true });
+          }
+        } finally {
+          syncingEpReviews = false;
         }
       }
 
@@ -3813,6 +3890,7 @@
       }
 
       function flushWatchBatch(k, tmdbIdOverride = null) {
+        if (deletingKeys.has(k)) return;
         const oldTimer = pendingWatchTimers.get(k);
         if (oldTimer) {
           clearTimeout(oldTimer);
@@ -4320,7 +4398,15 @@
                         </div>
                         <textarea class="ep-note-input" dir="auto" maxlength="500" data-ep-note-input="${ek}" placeholder="اكتب رأيك أو ملاحظتك عن الحلقة (اختياري)...">${esc(draftNotes.has(draftKey(itemKey(d.type, d.tmdb_id), ek)) ? draftNotes.get(draftKey(itemKey(d.type, d.tmdb_id), ek)) : (ep.my_note || ''))}</textarea>
                         <div class="ep-drawer-actions">
-                          <span class="ep-drawer-status" data-ep-drawer-status="${ek}">${hasMyRate || hasMyNote ? (getLocalEpReview(d.tmdb_id, ep.season, ep.episode)?.synced === false ? 'محفوظ محلياً' : 'محفوظ') : 'التقييم والرأي اختياريان'}</span>
+                          ${(() => {
+                            const lr = getLocalEpReview(d.tmdb_id, ep.season, ep.episode);
+                            const unsynced = Boolean(lr && lr.synced === false);
+                            const stCls = unsynced ? 'local' : (hasMyRate || hasMyNote ? 'ok' : '');
+                            const stTxt = unsynced
+                              ? (hasMyRate || hasMyNote ? 'محفوظ محلياً' : 'حذف محفوظ محلياً')
+                              : (hasMyRate || hasMyNote ? 'محفوظ' : 'التقييم والرأي اختياريان');
+                            return `<span class="ep-drawer-status ${stCls}" data-ep-drawer-status="${ek}">${stTxt}</span>`;
+                          })()}
                           <div style="display:flex;gap:6px;">
                             ${hasMyRate || hasMyNote ? `<button type="button" class="btn-ghost" style="padding:6px 11px;font-size:12px;" data-ep-review-clear="${ek}" data-season="${ep.season}" data-episode="${ep.episode}">مسح</button>` : ''}
                             <button type="button" class="btn-primary" style="width:auto;padding:6px 14px;font-size:12px;" data-ep-review-save="${ek}" data-season="${ep.season}" data-episode="${ep.episode}">حفظ الرأي</button>
@@ -4482,17 +4568,19 @@
           if (stEl) { stEl.textContent = 'جاري الحفظ...'; stEl.className = 'ep-drawer-status'; }
         }
 
+        let syncedReview = false;
         enqueueItemMutation(k, async () => {
-          let syncedReview = false;
+          let revRes = null;
           if (state.caps.epReview) {
             try {
-              await apiCall('save_episode_review', {
+              revRes = await apiCall('save_episode_review', {
                 tmdb_id: Number(d.tmdb_id),
                 type: 'tv',
                 season: Number(season),
                 episode: Number(episode),
                 rating: cleanR,
-                note: cleanN
+                note: cleanN,
+                include_item: true
               });
               syncedReview = true;
             } catch (revErr) {
@@ -4536,7 +4624,7 @@
             }
             putDetailsCache(k, state.detail);
           }
-          return avgRes;
+          return avgRes || revRes;
         }, {
           onError: (err) => {
             const rm = pendingEpisodeReviews.get(k);
@@ -4544,14 +4632,17 @@
               rm.delete(ek);
               if (rm.size === 0) pendingEpisodeReviews.delete(k);
             }
+            if (fieldSeq.get(rSeqKey) === rSeq) {
+              clearPendingFieldKey(k, 'rating');
+            }
             if (isCurrentDetail(k)) {
               const stEl = document.querySelector(`[data-ep-drawer-status="${ek}"]`);
               if (stEl) {
-                stEl.textContent = 'حُفظ محلياً (فشلت المزامنة)';
+                stEl.textContent = syncedReview ? 'تم حفظ الرأي (تعذّر تحديث المتوسط)' : 'حُفظ محلياً (فشلت المزامنة)';
                 stEl.className = 'ep-drawer-status err';
               }
             }
-            showToast(err.message || 'تعذّرت مزامنة تقييم الحلقة — حُفظ محلياً', 'err');
+            showToast(err.message || (syncedReview ? 'تم حفظ الرأي، لكن تعذّر تحديث متوسط التقييم' : 'تعذّرت مزامنة تقييم الحلقة — حُفظ محلياً'), 'err');
           }
         });
       }
@@ -4937,6 +5028,8 @@
             pendingWatchInflight.clear();
             pendingEpisodeReviews.clear();
             pendingFieldOverlay.clear();
+            deletingKeys.clear();
+            syncingEpReviews = false;
             revealedPartnerSpoilers.clear();
             itemQueues.clear();
             itemPending.clear();
@@ -5285,13 +5378,10 @@
 
           if (target.closest('#detailDeleteConfirmBtn') && !state.busyKeys.has(k)) {
             state.busyKeys.add(k);
+            deletingKeys.add(k);
+            // Pause debounce timer without wiping pending data before server confirms delete
             const oldT = pendingWatchTimers.get(k);
             if (oldT) { clearTimeout(oldT); pendingWatchTimers.delete(k); }
-            pendingWatchBatch.delete(k);
-            pendingEpisodeReviews.delete(k);
-            pendingFieldOverlay.delete(k);
-            clearDraftNotesForKey(k);
-            completePromptKey = '';
             const delBtn = $('#detailDeleteConfirmBtn');
             const cancelBtn = $('#detailDeleteCancelBtn');
             if (delBtn) {
@@ -5302,7 +5392,18 @@
             try {
               const queued = itemQueues.get(k);
               if (queued) await queued.catch(() => {});
-              await apiCall('remove_item', { tmdb_id: d.tmdb_id, type: d.type, delete_watched: true });
+              await apiCall('remove_item', {
+                tmdb_id: d.tmdb_id,
+                type: d.type,
+                delete_watched: true,
+                delete_reviews: true
+              });
+              pendingWatchBatch.delete(k);
+              pendingWatchInflight.delete(k);
+              pendingEpisodeReviews.delete(k);
+              pendingFieldOverlay.delete(k);
+              clearDraftNotesForKey(k);
+              completePromptKey = '';
               removeMyItemLocal(d.tmdb_id, d.type);
               detailsCache.delete(k);
               saveDetailsCache();
@@ -5314,9 +5415,13 @@
               showToast('تم الحذف من مكتبتك', 'ok');
               renderCurrentView();
             } catch (err) {
+              if (pendingWatchBatch.get(k)?.size > 0) {
+                scheduleWatchBatchFlush(k, d.tmdb_id);
+              }
               showToast(err.message || 'تعذّر الحذف', 'err');
               if (isCurrentDetail(k)) renderDetailModal();
             } finally {
+              deletingKeys.delete(k);
               state.busyKeys.delete(k);
             }
             return;

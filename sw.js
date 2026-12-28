@@ -1,5 +1,5 @@
-/* Lavola Service Worker v1.2.2 */
-const CACHE_NAME = 'lavola-shell-v1.2.2';
+/* Lavola Service Worker v1.2.3 */
+const CACHE_NAME = 'lavola-shell-v1.2.3';
 const SHELL_ASSETS = [
   './',
   './index.html',
