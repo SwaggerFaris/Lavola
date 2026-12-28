@@ -2752,6 +2752,7 @@
           });
           recomputeSharedLocal();
           saveCache();
+          prefetchUpNext();
           if (!silent) showToast('تمت المزامنة بنجاح', 'ok');
         } catch (err) {
           state.syncError = err.message || 'تعذّرت المزامنة';
@@ -2781,7 +2782,39 @@
       // =====================================================================
       // Render Views
       // =====================================================================
+      function applyTvRatings() {
+        const avg = (v) => (v === null || v === undefined ? '' : v);
+        [...(state.library.me || []), ...(state.library.partner_items || [])].forEach((x) => { if (x.type === 'tv') x.rating = avg(x.episode_avg_rating); });
+        (state.library.shared || []).forEach((x) => {
+          if (x.type === 'tv') { x.me_rating = avg(x.me_episode_avg_rating); x.partner_rating = avg(x.partner_episode_avg_rating); }
+        });
+      }
+
+      // Cached episodes let the next one appear instantly after a tap
+      function airedUnwatched(k) {
+        const c = getDetailsCache(k);
+        if (!c || !Array.isArray(c.seasons)) return [];
+        return c.seasons.flatMap((s) => s.episodes || []).filter((e) => e.is_aired && !e.watched_by_me && e.season > 0)
+          .sort((a, b) => a.season - b.season || a.episode - b.episode);
+      }
+      let prefetching = false;
+      async function prefetchUpNext() {
+        if (prefetching || !state.cfg) return;
+        prefetching = true;
+        try {
+          const list = (state.library.me || []).filter((x) => x.type === 'tv' && x.list_status === 'watching' && x.next_episode).slice(0, 8);
+          for (const it of list) {
+            const k = itemKey('tv', it.tmdb_id);
+            const first = airedUnwatched(k)[0];
+            if (first && first.season === it.next_episode.season && first.episode === it.next_episode.episode) continue;
+            const res = await apiCall('get_show_details', { tmdb_id: Number(it.tmdb_id), type: 'tv' });
+            if (!itemPending.get(k)) putDetailsCache(k, res);
+          }
+        } catch (_) { /* optional speed-up only */ } finally { prefetching = false; }
+      }
+
       function renderCurrentView() {
+        applyTvRatings();
         $$('.nav-item').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.tab === state.tab);
         });
@@ -3352,49 +3385,49 @@
         });
       }
 
+      let lastQuickTap = 0;
       function quickWatchNext(tmdbId, season, episode, btnEl) {
         const k = itemKey('tv', tmdbId);
-        if (state.busyKeys.has(k)) return;
-        state.busyKeys.add(k);
+        if (state.busyKeys.has(k) || Date.now() - lastQuickTap < 350) return;
+        lastQuickTap = Date.now();
         haptic();
 
         const it = inMyLibrary(Number(tmdbId), 'tv');
-        const prevSnap = it ? { watched_count: it.watched_count, remaining_count: it.remaining_count } : null;
-        if (btnEl) {
-          btnEl.classList.add('done', 'pop');
-          btnEl.disabled = true;
+        const prevSnap = it ? { watched_count: it.watched_count, remaining_count: it.remaining_count, next_episode: it.next_episode } : null;
+        const list = airedUnwatched(k);
+        const known = list.some((e) => e.season === Number(season) && e.episode === Number(episode));
+        const next = list.find((e) => e.season > Number(season) || (e.season === Number(season) && e.episode > Number(episode)));
+
+        const setCached = (watched) => {
+          const c = getDetailsCache(k);
+          const ep = c?.seasons?.find((s) => s.season === Number(season))?.episodes.find((e) => e.episode === Number(episode));
+          if (ep) { ep.watched_by_me = watched; putDetailsCache(k, c); }
+        };
+        setCached(true);
+
+        if (it && known) {
+          it.watched_count = Number(it.watched_count || 0) + 1;
+          it.remaining_count = Math.max(0, Number(it.remaining_count || 1) - 1);
+          it.next_episode = next ? { season: next.season, episode: next.episode, name: next.name } : null;
+        } else {
+          state.busyKeys.add(k);
+          if (btnEl) { btnEl.classList.add('done', 'pop'); btnEl.disabled = true; }
         }
         showToast(`تم تسجيل S${pad2(season)}E${pad2(episode)} ✓`, 'ok');
-
-        const cached = getDetailsCache(k);
-        if (cached && Array.isArray(cached.seasons)) {
-          const sObj = cached.seasons.find((s) => s.season === Number(season));
-          const epObj = sObj ? sObj.episodes.find((e) => e.episode === Number(episode)) : null;
-          if (epObj) {
-            epObj.watched_by_me = true;
-            putDetailsCache(k, cached);
-          }
-        }
+        renderCurrentView();
 
         enqueueItemMutation(k, async () => {
-          const res = await apiCall('mark_watched', {
-            tmdb_id: Number(tmdbId),
-            type: 'tv',
-            season: Number(season),
-            episode: Number(episode)
-          });
+          const res = await apiCall('mark_watched', { tmdb_id: Number(tmdbId), type: 'tv', season: Number(season), episode: Number(episode) });
           state.busyKeys.delete(k);
           return res;
         }, {
           onError: (err) => {
             state.busyKeys.delete(k);
+            setCached(false);
             if (prevSnap && it) Object.assign(it, prevSnap);
-            if (btnEl && btnEl.isConnected) {
-              btnEl.classList.remove('done', 'pop');
-              btnEl.disabled = false;
-            }
             showToast(err.message || 'تعذّر الحفظ', 'err');
             renderCurrentView();
+            syncLibrary(true);
           }
         });
       }
@@ -3761,7 +3794,7 @@
 
         let partnerBadge = '';
         if (d.partner && d.partner.in_library) {
-          partnerBadge = `<span class="meta-pill partner">${esc(pName)}: ${esc(STATUS_SHORT[d.partner.list_status] || '')}${d.partner.rating ? ` · ★${esc(d.partner.rating)}` : ''}</span>`;
+          partnerBadge = `<span class="meta-pill partner">${esc(pName)}: ${esc(STATUS_SHORT[d.partner.list_status] || '')}${(d.type === 'tv' ? d.partner.episode_avg_rating : d.partner.rating) ? ` · ★${esc(d.type === 'tv' ? d.partner.episode_avg_rating : d.partner.rating)}` : ''}</span>`;
         }
 
         let controlsHtml = '';
@@ -3785,6 +3818,10 @@
               `).join('')}
             </div>
 
+            ${d.type === 'tv' ? `<div class="rating-label-row">
+              <span class="sub-label">تقييم المسلسل (من تقييم الحلقات)</span>
+              ${(() => { const ai = computeEpisodeRatingAverage(d); return `<span class="rating-avg-pill" id="detailRatingAvgBadge">${ai.count > 0 ? `متوسط حلقاتك: ★ ${ai.avg} (${arRatedEpsLabel(ai.count)})` : 'قيّم أي حلقة ليظهر التقييم'}</span>`; })()}
+            </div>` : `
             <div id="detailRatingSection">
               <div class="rating-label-row">
                 <span class="sub-label">تقييمك الشخصي (اختياري)</span>
@@ -3802,6 +3839,7 @@
                 `).join('')}
               </div>
             </div>
+            `}
 
             <div class="detail-actions" id="detailActionsRow">
               <button type="button" class="btn-ghost" id="detailRefreshBtn" ${state.detailRefreshing ? 'disabled' : ''}>${state.detailRefreshing ? '↻ جاري التحديث...' : '↻ تحديث من TMDB'}</button>
@@ -4038,7 +4076,7 @@
         d.me.rating = nextShowRating;
         patchRatingUI(nextShowRating);
         patchRatingAvgBadge(d);
-        patchLocalLibraryFields(d.tmdb_id, 'tv', { rating: nextShowRating });
+        patchLocalLibraryFields(d.tmdb_id, 'tv', { rating: nextShowRating, episode_avg_rating: avgInfo.count > 0 ? avgInfo.avg : null });
         setPendingFieldKey(k, 'rating', nextShowRating);
         if (state.tab !== 'search') renderCurrentView();
 
