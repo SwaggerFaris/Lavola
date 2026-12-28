@@ -2037,6 +2037,216 @@
       padding: 8px 12px;
       font-size: 12.5px;
     }
+
+    /* ===== Tab: آراؤنا & Movie Review ===== */
+    .segmented.tri {
+      gap: 3px;
+    }
+    .segmented.tri .seg-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 8px 5px;
+      font-size: 12px;
+      white-space: nowrap;
+      letter-spacing: 0;
+    }
+    @media (max-width: 365px) {
+      .segmented.tri .seg-btn {
+        font-size: 11px;
+        padding: 8px 3px;
+      }
+    }
+
+    .rev-feed-card {
+      padding: 13px;
+    }
+    .rev-card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      margin-bottom: 11px;
+      border-radius: 10px;
+    }
+    .rev-card-head:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 3px;
+    }
+    .rev-card-head .poster-sm {
+      width: 44px;
+      height: 64px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .rev-card-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .rev-card-sub {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--text-sec);
+    }
+    .rev-type-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .rev-ep-name {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rev-pair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: stretch;
+    }
+    @media (max-width: 330px) {
+      .rev-pair-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rev-pane {
+      border-radius: 13px;
+      padding: 10px 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .rev-pane.is-faris {
+      background: rgba(124, 58, 237, 0.12);
+      border-color: rgba(167, 139, 250, 0.30);
+    }
+    .rev-pane.is-joud {
+      background: rgba(236, 72, 153, 0.11);
+      border-color: rgba(244, 114, 182, 0.30);
+    }
+
+    .rev-pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .rev-author-name {
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .rev-pane.is-faris .rev-author-name { color: #C4B5FD; }
+    .rev-pane.is-joud .rev-author-name { color: #F9A8D4; }
+
+    .rev-single-heading {
+      font-size: 12.2px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .rev-pane.is-faris .rev-single-heading { color: #DDD6FE; }
+    .rev-pane.is-joud .rev-single-heading { color: #FBCFE8; }
+
+    .rev-text {
+      font-size: 13px;
+      line-height: 1.58;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      unicode-bidi: plaintext;
+      text-align: right;
+    }
+    .rev-text.clamped {
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .rev-more-btn {
+      align-self: flex-start;
+      background: none;
+      border: 0;
+      padding: 0;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-text-2);
+      cursor: pointer;
+    }
+
+    .rev-spoiler-wrap {
+      position: relative;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .rev-spoiler-blur {
+      filter: blur(7px);
+      -webkit-filter: blur(7px);
+      user-select: none;
+      -webkit-user-select: none;
+      pointer-events: none;
+      opacity: 0.5;
+      width: 100%;
+    }
+    .rev-spoiler-btn {
+      position: absolute;
+      inset: auto 4px;
+      border: 1px solid var(--border-strong);
+      background: rgba(16, 8, 28, 0.88);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 9px;
+      font-family: inherit;
+      font-size: 11.2px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.4;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .rev-reply-row {
+      margin-top: 2px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .rev-reply-btn {
+      padding: 6px 12px;
+      font-size: 11.8px;
+    }
+
+    .movie-review-box {
+      margin-top: 14px;
+      padding: 13px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
   </style>
 </head>
 <body>
@@ -2174,7 +2384,7 @@
       const STORE_CACHE = 'lavola_cache_v1';
       const STORE_DETAILS_CACHE = 'lavola_details_cache_v1';
       const STORE_EP_REVIEWS = 'lavola_ep_reviews_v1';
-      const APP_VERSION = '1.2.6';
+      const APP_VERSION = '1.3.0';
       const DETAILS_CACHE_MAX = 20;
       const SEARCH_CACHE_MAX = 40;
       const WATCH_BATCH_DEBOUNCE_MS = 450;
@@ -2217,6 +2427,7 @@
           partner_items: [],
           shared: [],
           partner_activity: [],
+          reviews_feed: [],
           stats: null,
           my_stats: null,
           user_stats: null,
@@ -2228,6 +2439,7 @@
         libQuery: '',
         sharedSubTab: 'shared',
         partnerFilterStatus: 'all',
+        reviewsFilter: 'all',
         searchQuery: '',
         searchType: 'multi',
         searchResults: [],
@@ -2258,6 +2470,7 @@
       const pendingWatchTimers = new Map();       // k -> timerId
       const pendingEpisodeReviews = new Map();    // k -> Map("s-e" -> { rating, note, seq })
       const revealedPartnerSpoilers = new Set();  // "k:s-e"
+      const expandedFeedReviews = new Set();      // "feedKey:me" or "feedKey:partner"
       const detailsCache = new Map();             // k -> { ts, data }
       const searchCache = new Map();              // "type:q" -> results[]
       const draftNotes = new Map();               // "k:ek" -> unsaved note draft
@@ -2503,8 +2716,10 @@
         return entry && entry.data ? cloneObj(entry.data) : null;
       }
 
-      function epReviewStoreKey(tmdbId, season, episode) {
-        return `${state.cfg?.user || 'anon'}:${Number(tmdbId)}:${Number(season)}-${Number(episode)}`;
+      function epReviewStoreKey(tmdbId, season, episode, type = 'tv') {
+        const u = state.cfg?.user || 'anon';
+        if (type === 'movie') return `${u}:movie:${Number(tmdbId)}:0-0`;
+        return `${u}:${Number(tmdbId)}:${Number(season)}-${Number(episode)}`;
       }
 
       function loadLocalEpReviews() {
@@ -2524,8 +2739,8 @@
         } catch (_) {}
       }
 
-      function setLocalEpReview(tmdbId, season, episode, rating, note, synced = false) {
-        const sk = epReviewStoreKey(tmdbId, season, episode);
+      function setLocalEpReview(tmdbId, season, episode, rating, note, synced = false, type = 'tv') {
+        const sk = epReviewStoreKey(tmdbId, season, episode, type);
         const cleanRating = rating !== '' && rating !== null && typeof rating !== 'undefined' && Number(rating) > 0 ? Number(rating) : '';
         const cleanNote = String(note || '').trim();
         if (!cleanRating && !cleanNote && synced) {
@@ -2536,8 +2751,8 @@
         saveLocalEpReviews();
       }
 
-      function getLocalEpReview(tmdbId, season, episode) {
-        return localEpReviews[epReviewStoreKey(tmdbId, season, episode)] || null;
+      function getLocalEpReview(tmdbId, season, episode, type = 'tv') {
+        return localEpReviews[epReviewStoreKey(tmdbId, season, episode, type)] || null;
       }
 
       function draftKey(k, ek) {
@@ -2561,6 +2776,14 @@
           }
         });
         if (changed) saveLocalEpReviews();
+      }
+
+      function removeLocalMovieReview(tmdbId) {
+        const sk = epReviewStoreKey(tmdbId, 0, 0, 'movie');
+        if (Object.prototype.hasOwnProperty.call(localEpReviews, sk)) {
+          delete localEpReviews[sk];
+          saveLocalEpReviews();
+        }
       }
 
       function countUnwatchedAiredInDetail(d) {
@@ -2656,6 +2879,21 @@
           if (fOverlay.list_status !== undefined) d.me.list_status = fOverlay.list_status;
           if (fOverlay.rating !== undefined) d.me.rating = fOverlay.rating;
           if (fOverlay.movieWatched !== undefined && d.type === 'movie') d.me.watched = fOverlay.movieWatched;
+        }
+        if (d.type === 'movie' && d.me) {
+          const revPendingMap = pendingEpisodeReviews.get(k);
+          const locRev = getLocalEpReview(d.tmdb_id, 0, 0, 'movie');
+          if (locRev) {
+            if (!locRev.synced || !state.caps.epReview) {
+              d.me.review = locRev.note;
+            } else if (!String(d.me.review || '').trim() && locRev.note) {
+              delete localEpReviews[epReviewStoreKey(d.tmdb_id, 0, 0, 'movie')];
+              saveLocalEpReviews();
+            }
+          }
+          if (revPendingMap && revPendingMap.has('0-0')) {
+            d.me.review = revPendingMap.get('0-0').note;
+          }
         }
         if (d.type === 'tv' && Array.isArray(d.seasons)) {
           const batchMap = pendingWatchBatch.get(k);
@@ -3011,6 +3249,7 @@
             partner_items: Array.isArray(data.partner_items) ? data.partner_items : [],
             shared: Array.isArray(data.shared) ? data.shared : [],
             partner_activity: Array.isArray(data.partner_activity) ? data.partner_activity : [],
+            reviews_feed: Array.isArray(data.reviews_feed) ? data.reviews_feed : (Array.isArray(state.library.reviews_feed) ? state.library.reviews_feed : []),
             stats: (data.stats && typeof data.stats === 'object') ? data.stats : null,
             my_stats: (data.my_stats && typeof data.my_stats === 'object') ? data.my_stats : null,
             user_stats: (data.user_stats && typeof data.user_stats === 'object') ? data.user_stats : null,
@@ -3044,6 +3283,21 @@
               }
             }
           });
+          if (Array.isArray(state.library.reviews_feed)) {
+            state.library.reviews_feed.forEach((it) => {
+              const mk = itemKey(it.type, it.tmdb_id);
+              const ek = `${it.season}-${it.episode}`;
+              const pend = pendingEpisodeReviews.get(mk)?.get(ek);
+              const loc = getLocalEpReview(it.tmdb_id, it.season, it.episode, it.type);
+              if (pend) {
+                it.me_review = pend.note;
+                it.has_both = Boolean(it.me_review && it.partner_review);
+              } else if (loc && loc.synced === false) {
+                it.me_review = loc.note;
+                it.has_both = Boolean(it.me_review && it.partner_review);
+              }
+            });
+          }
           recomputeSharedLocal();
           saveCache();
           prefetchUpNext(!silent);
@@ -3080,38 +3334,50 @@
         try {
           for (const [sk, entry] of pending) {
             if (myEpoch !== sessionEpoch || !state.cfg || !state.caps.epReview) break;
-            const parts = sk.split(':');
-            const tmdbId = Number(parts[1]);
-            const epParts = String(parts[2] || '').split('-');
-            const season = Number(epParts[0]);
-            const episode = Number(epParts[1]);
-            if (!tmdbId || Number.isNaN(season) || season < 0 || !episode) continue;
+            const rest = sk.slice(userPrefix.length);
+            let mType = 'tv';
+            let idPart = '';
+            let epPart = '';
+            if (rest.startsWith('movie:')) {
+              mType = 'movie';
+              const mp = rest.slice(6).split(':');
+              idPart = mp[0] || '';
+              epPart = mp[1] || '';
+            } else {
+              const tp = rest.split(':');
+              idPart = tp[0] || '';
+              epPart = tp[1] || '';
+            }
+            const tmdbId = Number(idPart);
+            const epParts = String(epPart).split('-');
+            const season = mType === 'movie' ? 0 : Number(epParts[0]);
+            const episode = mType === 'movie' ? 0 : Number(epParts[1]);
+            if (!tmdbId || Number.isNaN(season) || season < 0 || (mType === 'tv' && !episode)) continue;
 
-            const k = itemKey('tv', tmdbId);
+            const k = itemKey(mType, tmdbId);
             const ek = `${season}-${episode}`;
-            if (!inMyLibrary(tmdbId, 'tv') || state.busyKeys.has(k) || deletingKeys.has(k)) continue;
+            if (!inMyLibrary(tmdbId, mType) || state.busyKeys.has(k) || deletingKeys.has(k)) continue;
             if (pendingEpisodeReviews.get(k)?.has(ek)) continue;
 
             const snapTs = entry.ts;
             await enqueueItemMutation(k, async () => {
               if (myEpoch !== sessionEpoch || !state.cfg || !state.caps.epReview || localEpReviews[sk]?.ts !== snapTs) return null;
               try {
-                const res = await apiCall('save_episode_review', {
-                  tmdb_id: tmdbId,
-                  type: 'tv',
-                  season,
-                  episode,
-                  rating: entry.rating,
-                  note: entry.note,
-                  include_item: true
-                });
+                const payload = mType === 'movie'
+                  ? (String(entry.note || '').trim()
+                      ? { tmdb_id: tmdbId, type: 'movie', season: 0, episode: 0, note: entry.note, include_item: true }
+                      : { tmdb_id: tmdbId, type: 'movie', season: 0, episode: 0, delete: true })
+                  : { tmdb_id: tmdbId, type: 'tv', season, episode, rating: entry.rating, note: entry.note, include_item: true };
+                const res = await apiCall('save_episode_review', payload);
                 if (myEpoch !== sessionEpoch || !state.cfg) return null;
                 if (localEpReviews[sk]?.ts === snapTs) {
-                  setLocalEpReview(tmdbId, season, episode, entry.rating, entry.note, true);
+                  setLocalEpReview(tmdbId, season, episode, entry.rating, entry.note, true, mType);
                   syncedCount += 1;
                   if (!res || !res.item) needFollowupSync = true;
                   if (isCurrentDetail(k)) {
-                    const stEl = document.querySelector(`[data-ep-drawer-status="${ek}"]`);
+                    const stEl = mType === 'movie'
+                      ? document.querySelector('#movieReviewStatus')
+                      : document.querySelector(`[data-ep-drawer-status="${ek}"]`);
                     if (stEl) {
                       stEl.textContent = 'تم الحفظ ✓';
                       stEl.className = 'ep-drawer-status ok';
@@ -3211,6 +3477,7 @@
         if (!container) return;
         const savedLibChipsScroll = $('#libStatusChips', container)?.scrollLeft || 0;
         const savedPartnerChipsScroll = $('#partnerStatusChips', container)?.scrollLeft || 0;
+        const savedReviewsChipsScroll = $('#reviewsFilterChips', container)?.scrollLeft || 0;
 
         if (state.tab === 'home') container.innerHTML = renderHome();
         else if (state.tab === 'library') {
@@ -3222,6 +3489,8 @@
           container.innerHTML = renderShared();
           const pChips = $('#partnerStatusChips', container);
           if (pChips && savedPartnerChipsScroll) pChips.scrollLeft = savedPartnerChipsScroll;
+          const rChips = $('#reviewsFilterChips', container);
+          if (rChips && savedReviewsChipsScroll) rChips.scrollLeft = savedReviewsChipsScroll;
         } else if (state.tab === 'search') {
           if ($('#searchForm', container) && $('#searchResultsArea', container)) {
             patchSearchUI();
@@ -3588,16 +3857,175 @@
         `;
       }
 
+      function formatFeedTime(iso) {
+        if (!iso) return '';
+        const dt = new Date(iso);
+        if (Number.isNaN(dt.getTime())) return '';
+        const diffMin = Math.floor((Date.now() - dt.getTime()) / 60000);
+        if (diffMin < 1) return 'الآن';
+        if (diffMin < 60) return `منذ ${diffMin} د`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `منذ ${diffHr} س`;
+        const diffDay = Math.floor(diffHr / 24);
+        if (diffDay === 1) return 'أمس';
+        if (diffDay < 7) return `منذ ${diffDay} أيام`;
+        return dt.toLocaleDateString('ar-SA', { day: 'numeric', month: 'short' });
+      }
+
+      function reviewAuthorHeading(code, type) {
+        const name = userLabel(code);
+        const verb = code === 'joud' ? 'قالت' : 'قال';
+        const noun = type === 'movie' ? 'هذا الفيلم' : 'هذه الحلقة';
+        return `ماذا ${verb} ${name} عن ${noun}`;
+      }
+
+      function isLongFeedReview(text) {
+        const s = String(text || '');
+        return s.length > 130 || (s.match(/\n/g) || []).length >= 3;
+      }
+
+      function upsertLocalReviewFeedEntry(d, season, episode, rating, note) {
+        if (!d) return;
+        const isMovie = d.type === 'movie';
+        const s = isMovie ? 0 : Number(season);
+        const epNum = isMovie ? 0 : Number(episode);
+        const k = itemKey(d.type, d.tmdb_id);
+        const feedKey = `${k}:${s}-${epNum}`;
+        const cleanNote = String(note || '').trim();
+        const nowIso = new Date().toISOString();
+        if (!Array.isArray(state.library.reviews_feed)) state.library.reviews_feed = [];
+        const list = state.library.reviews_feed;
+        const idx = list.findIndex((x) => x.key === feedKey);
+
+        if (!cleanNote) {
+          if (idx >= 0) {
+            const ex = list[idx];
+            if (ex.partner_review) {
+              ex.me_review = '';
+              ex.me_updated_at = '';
+              ex.has_both = false;
+              ex.updated_at = ex.partner_updated_at || ex.updated_at;
+            } else {
+              list.splice(idx, 1);
+            }
+          }
+          saveCache();
+          return;
+        }
+
+        const sObj = !isMovie ? (d.seasons || []).find((x) => x.season === s) : null;
+        const epObj = sObj ? (sObj.episodes || []).find((x) => x.episode === epNum) : null;
+        const meRatingVal = isMovie
+          ? ((d.me?.rating !== '' && d.me?.rating != null && Number(d.me.rating) > 0) ? Number(d.me.rating) : null)
+          : (rating !== '' && rating != null && Number(rating) > 0 ? Number(rating) : null);
+        const meWatched = isMovie
+          ? Boolean(d.me?.watched || d.me?.list_status === 'completed')
+          : Boolean(epObj?.watched_by_me);
+
+        if (idx >= 0) {
+          const ex = list[idx];
+          ex.me_review = cleanNote;
+          ex.me_rating = meRatingVal;
+          ex.me_updated_at = nowIso;
+          ex.me_in_library = true;
+          ex.me_watched = meWatched;
+          ex.updated_at = nowIso;
+          ex.has_both = Boolean(ex.partner_review);
+          list.splice(idx, 1);
+          list.unshift(ex);
+        } else {
+          const pText = isMovie
+            ? String(d.partner?.review || '').trim()
+            : String(epObj?.partner_note || epObj?.partner_review || '').trim();
+          const pRatingVal = isMovie
+            ? ((d.partner?.rating !== '' && d.partner?.rating != null && Number(d.partner.rating) > 0) ? Number(d.partner.rating) : null)
+            : ((epObj?.partner_rating !== '' && epObj?.partner_rating != null && Number(epObj.partner_rating) > 0) ? Number(epObj.partner_rating) : null);
+          list.unshift({
+            key: feedKey,
+            tmdb_id: Number(d.tmdb_id),
+            type: d.type,
+            title: d.title || '',
+            year: d.release_date ? String(d.release_date).slice(0, 4) : '',
+            poster_w154: d.poster_w154 || d.poster_w342 || '',
+            season: s,
+            episode: epNum,
+            episode_name: isMovie ? '' : (epObj?.name || ''),
+            updated_at: nowIso,
+            has_both: Boolean(pText),
+            me_in_library: true,
+            me_watched: meWatched,
+            partner_watched: isMovie ? Boolean(d.partner?.watched || d.partner?.list_status === 'completed') : Boolean(epObj?.watched_by_partner),
+            me_rating: meRatingVal,
+            me_review: cleanNote,
+            me_updated_at: nowIso,
+            partner_rating: pRatingVal,
+            partner_review: pText,
+            partner_updated_at: pText ? (isMovie ? (d.partner?.review_updated_at || '') : (epObj?.partner_review_updated_at || '')) : ''
+          });
+        }
+        saveCache();
+      }
+
+      function patchFeedWatchedState(type, tmdbId, season, episode, watched) {
+        const list = state.library.reviews_feed;
+        if (!Array.isArray(list) || list.length === 0) return;
+        const s = type === 'movie' ? 0 : Number(season);
+        const ep = type === 'movie' ? 0 : Number(episode);
+        const feedKey = `${itemKey(type, tmdbId)}:${s}-${ep}`;
+        const it = list.find((x) => x.key === feedKey);
+        if (it && Boolean(it.me_watched) !== Boolean(watched)) {
+          it.me_watched = Boolean(watched);
+          saveCache();
+        }
+      }
+
+      function patchFeedMovieRating(tmdbId, rating) {
+        const list = state.library.reviews_feed;
+        if (!Array.isArray(list) || list.length === 0) return;
+        const feedKey = `${itemKey('movie', tmdbId)}:0-0`;
+        const it = list.find((x) => x.key === feedKey);
+        if (it) {
+          it.me_rating = (rating !== '' && rating != null && Number(rating) > 0) ? Number(rating) : null;
+          saveCache();
+        }
+      }
+
+      function removeLocalReviewFeedEntry(type, tmdbId) {
+        const list = state.library.reviews_feed;
+        if (!Array.isArray(list) || list.length === 0) return;
+        const idNum = Number(tmdbId);
+        let changed = false;
+        for (let i = list.length - 1; i >= 0; i -= 1) {
+          const it = list[i];
+          if (it.type !== type || Number(it.tmdb_id) !== idNum) continue;
+          if (it.partner_review) {
+            it.me_review = '';
+            it.me_rating = null;
+            it.me_updated_at = '';
+            it.me_in_library = false;
+            it.me_watched = false;
+            it.has_both = false;
+            it.updated_at = it.partner_updated_at || it.updated_at;
+          } else {
+            list.splice(i, 1);
+          }
+          changed = true;
+        }
+        if (changed) saveCache();
+      }
+
       function renderShared() {
         const pCode = partnerKey();
         const pName = userLabel(pCode);
         const meName = userLabel(state.cfg?.user);
         const watchingFilterLbl = pCode === 'joud' ? 'تتابعها' : 'يتابعها';
 
+        const feedAll = Array.isArray(state.library.reviews_feed) ? state.library.reviews_feed : [];
         const tabs = `
-          <div class="segmented">
-            <button type="button" class="seg-btn ${state.sharedSubTab === 'shared' ? 'active' : ''}" data-shared-sub="shared">مشترك بيننا (${(state.library.shared || []).length})</button>
+          <div class="segmented tri">
+            <button type="button" class="seg-btn ${state.sharedSubTab === 'shared' ? 'active' : ''}" data-shared-sub="shared">مشترك (${(state.library.shared || []).length})</button>
             <button type="button" class="seg-btn ${state.sharedSubTab === 'partner' ? 'active' : ''}" data-shared-sub="partner">مكتبة ${esc(pName)} (${(state.library.partner_items || []).length})</button>
+            <button type="button" class="seg-btn ${state.sharedSubTab === 'reviews' ? 'active' : ''}" data-shared-sub="reviews">آراؤنا (${feedAll.length})</button>
           </div>
         `;
 
@@ -3651,6 +4079,134 @@
                         </div>
                       </div>
                     </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        if (state.sharedSubTab === 'reviews') {
+          const meCode = state.cfg?.user || 'faris';
+          const rf = state.reviewsFilter || 'all';
+          const bothCount = feedAll.filter((x) => x.has_both).length;
+          const tvCount = feedAll.filter((x) => x.type === 'tv').length;
+          const movieCount = feedAll.filter((x) => x.type === 'movie').length;
+          const rFilters = `
+            <div class="chips-row" id="reviewsFilterChips">
+              <button type="button" class="chip ${rf === 'all' ? 'active' : ''}" data-reviews-filter="all">الكل (${feedAll.length})</button>
+              <button type="button" class="chip ${rf === 'both' ? 'active' : ''}" data-reviews-filter="both">آراء مشتركة (${bothCount})</button>
+              <button type="button" class="chip ${rf === 'tv' ? 'active' : ''}" data-reviews-filter="tv">حلقات (${tvCount})</button>
+              <button type="button" class="chip ${rf === 'movie' ? 'active' : ''}" data-reviews-filter="movie">أفلام (${movieCount})</button>
+            </div>
+          `;
+
+          const filtered = feedAll.filter((it) => {
+            if (rf === 'both') return Boolean(it.has_both);
+            if (rf === 'tv') return it.type === 'tv';
+            if (rf === 'movie') return it.type === 'movie';
+            return true;
+          });
+
+          if (filtered.length === 0) {
+            return `${tabs}${rFilters}
+              <div class="empty-state">
+                <div class="em-icon">💬</div>
+                <h3>${feedAll.length === 0 ? 'لا توجد آراء مكتوبة بعد' : 'لا توجد آراء في هذا التصنيف'}</h3>
+                <p>${feedAll.length === 0 ? 'اكتب رأيك عن أي حلقة أو فيلم لتظهر آراؤكما هنا بشكل مرتب ومتجاور.' : 'جرّب اختيار تصنيف آخر لعرض باقي الآراء.'}</p>
+              </div>
+            `;
+          }
+
+          const renderTextBlock = (text, expKey) => {
+            const isLong = isLongFeedReview(text);
+            const isExp = expandedFeedReviews.has(expKey);
+            return `
+              <div class="rev-text ${isLong && !isExp ? 'clamped' : ''}" dir="auto">${esc(text)}</div>
+              ${isLong ? `<button type="button" class="rev-more-btn" data-expand-feed-rev="${esc(expKey)}">${isExp ? 'إخفاء' : 'اقرأ المزيد'}</button>` : ''}
+            `;
+          };
+
+          const renderPartnerBody = (it, expKey) => {
+            const fullKey = `${itemKey(it.type, it.tmdb_id)}:${it.season}-${it.episode}`;
+            const locked = Boolean(it.partner_review && !it.me_watched && !revealedPartnerSpoilers.has(fullKey));
+            if (!locked) return renderTextBlock(it.partner_review, expKey);
+            const guardMsg = meCode === 'joud'
+              ? (it.type === 'movie' ? 'لم تشاهدي هذا الفيلم بعد — اضغطي للكشف' : 'لم تشاهدي هذه الحلقة بعد — اضغطي للكشف')
+              : (it.type === 'movie' ? 'لم تشاهد هذا الفيلم بعد — اضغط للكشف' : 'لم تشاهد هذه الحلقة بعد — اضغط للكشف');
+            return `
+              <div class="rev-spoiler-wrap">
+                <div class="rev-spoiler-blur rev-text clamped" dir="auto">${esc(it.partner_review)}</div>
+                <button type="button" class="rev-spoiler-btn" data-feed-spoiler="${esc(fullKey)}">🔒 ${guardMsg}</button>
+              </div>
+            `;
+          };
+
+          const replyLabel = meCode === 'joud' ? '+ أضيفي رأيكِ' : '+ أضف رأيك';
+
+          return `${tabs}${rFilters}
+            <div class="card-list">
+              ${filtered.map((it) => {
+                const badgeTxt = it.type === 'movie'
+                  ? `فيلم${it.year ? ` • ${it.year}` : ''}`
+                  : `مسلسل • S${pad2(it.season)}E${pad2(it.episode)}`;
+                const relTime = formatFeedTime(it.updated_at);
+                const headAttrs = `data-open-review-detail="${Number(it.tmdb_id)}" data-type="${it.type === 'movie' ? 'movie' : 'tv'}" data-season="${Number(it.season || 0)}" data-episode="${Number(it.episode || 0)}" data-focus-review="${it.has_both ? '0' : '1'}"`;
+
+                let bodyHtml = '';
+                if (it.has_both) {
+                  bodyHtml = `
+                    <div class="rev-pair-grid">
+                      <div class="rev-pane is-${esc(meCode)}">
+                        <div class="rev-pane-head">
+                          <span class="rev-author-name">${esc(meName)}</span>
+                          ${it.me_rating ? `<span class="ep-my-rate ltr">★ ${esc(it.me_rating)}</span>` : ''}
+                        </div>
+                        ${renderTextBlock(it.me_review, `${it.key}:me`)}
+                      </div>
+                      <div class="rev-pane is-${esc(pCode)}">
+                        <div class="rev-pane-head">
+                          <span class="rev-author-name">${esc(pName)}</span>
+                          ${it.partner_rating ? `<span class="ep-my-rate ltr">★ ${esc(it.partner_rating)}</span>` : ''}
+                        </div>
+                        ${renderPartnerBody(it, `${it.key}:partner`)}
+                      </div>
+                    </div>
+                  `;
+                } else {
+                  const isMineOnly = Boolean(it.me_review);
+                  const authorCode = isMineOnly ? meCode : pCode;
+                  const authorRating = isMineOnly ? it.me_rating : it.partner_rating;
+                  bodyHtml = `
+                    <div class="rev-pane is-${esc(authorCode)}">
+                      <div class="rev-pane-head">
+                        <span class="rev-single-heading">${esc(reviewAuthorHeading(authorCode, it.type))}</span>
+                        ${authorRating ? `<span class="ep-my-rate ltr">★ ${esc(authorRating)}</span>` : ''}
+                      </div>
+                      ${isMineOnly ? renderTextBlock(it.me_review, `${it.key}:me`) : renderPartnerBody(it, `${it.key}:partner`)}
+                      ${!isMineOnly ? `
+                        <div class="rev-reply-row">
+                          <button type="button" class="btn-ghost rev-reply-btn" ${headAttrs}>${replyLabel}</button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }
+
+                return `
+                  <div class="glass-card rev-feed-card">
+                    <div class="rev-card-head" role="button" tabindex="0" ${headAttrs}>
+                      <div class="poster-sm">${posterHtml(it.poster_w154, it.title)}</div>
+                      <div class="rev-card-meta">
+                        <div class="media-title" dir="auto">${esc(it.title)}</div>
+                        <div class="rev-card-sub">
+                          <span class="rev-type-pill ltr">${esc(badgeTxt)}</span>
+                          ${relTime ? `<span>${esc(relTime)}</span>` : ''}
+                        </div>
+                        ${it.episode_name ? `<div class="rev-ep-name" dir="auto">${esc(it.episode_name)}</div>` : ''}
+                      </div>
+                    </div>
+                    ${bodyHtml}
                   </div>
                 `;
               }).join('')}
@@ -3977,6 +4533,7 @@
               if (unit > 0) it.watched_minutes = prevCount * unit + epMins;
             }
           }
+          patchFeedWatchedState('tv', Number(tmdbId), sNum, eNum, true);
           recomputeSharedLocal();
           saveCache();
         } else {
@@ -4293,7 +4850,27 @@
         return pick;
       }
 
-      async function openDetail(tmdbId, type) {
+      async function openDetail(tmdbId, type, opts = {}) {
+        let didFocusReview = false;
+        const maybeFocusReview = () => {
+          if (didFocusReview || !opts || !opts.focusReview) return;
+          didFocusReview = true;
+          setTimeout(() => {
+            if (!isCurrentDetail(k)) return;
+            if (type === 'movie') {
+              const box = document.querySelector('#movieReviewBox');
+              const inp = document.querySelector('#movieReviewInput');
+              if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              if (inp) inp.focus({ preventScroll: true });
+            } else if (opts.season !== undefined) {
+              const ek = `${opts.season}-${opts.episode}`;
+              const row = document.querySelector(`[data-ep-row="${ek}"]`);
+              const inp = document.querySelector(`[data-ep-note-input="${ek}"]`);
+              if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              if (inp) inp.focus({ preventScroll: true });
+            }
+          }, 90);
+        };
         const k = itemKey(type, tmdbId);
         const myOpenSeq = ++detailOpenSeq;
         const myEpoch = sessionEpoch;
@@ -4313,7 +4890,12 @@
           applyDetailOverlays(cached);
           state.detail = cached;
           state.detailSeason = pickDefaultSeason(cached);
+          if (opts && opts.openReview && type === 'tv' && opts.season !== undefined && Array.isArray(cached.seasons) && cached.seasons.some((s) => s.season === Number(opts.season))) {
+            state.detailSeason = Number(opts.season);
+            state.openEpReviewKey = `${opts.season}-${opts.episode}`;
+          }
           renderDetailModal();
+          maybeFocusReview();
           setModalSyncPill('جاري التحديث...', 'busy', 0);
         } else {
           state.detail = { loading: true, tmdb_id: Number(tmdbId), type };
@@ -4340,7 +4922,12 @@
             }
           }
           state.openEpReviewKey = openEpBefore;
+          if (!didFocusReview && opts && opts.openReview && type === 'tv' && opts.season !== undefined && Array.isArray(data.seasons) && data.seasons.some((s) => s.season === Number(opts.season))) {
+            state.detailSeason = Number(opts.season);
+            state.openEpReviewKey = `${opts.season}-${opts.episode}`;
+          }
           renderDetailModal();
+          maybeFocusReview();
           setModalSyncPill('', 'busy', 0);
         } catch (err) {
           if (myEpoch !== sessionEpoch || myOpenSeq !== detailOpenSeq) return;
@@ -4452,16 +5039,61 @@
 
         let mediaContentHtml = '';
         if (d.type === 'movie') {
-          if (d.me && d.me.in_library) {
-            const watched = Boolean(d.me.watched);
-            mediaContentHtml = `
+          const movieK = itemKey('movie', d.tmdb_id);
+          const movieFullKey = `${movieK}:0-0`;
+          const myMovieRev = String(d.me?.review || '').trim();
+          const partnerMovieRev = String(d.partner?.review || '').trim();
+          const watched = Boolean(d.me?.watched || d.me?.list_status === 'completed');
+          const movieSpoilerUnlocked = Boolean(watched || revealedPartnerSpoilers.has(movieFullKey));
+          const lrMovie = getLocalEpReview(d.tmdb_id, 0, 0, 'movie');
+          const movieUnsynced = Boolean(lrMovie && lrMovie.synced === false);
+          const movieStCls = movieUnsynced ? 'local' : (myMovieRev ? 'ok' : '');
+          const movieStTxt = movieUnsynced
+            ? (myMovieRev ? 'محفوظ محلياً' : 'حذف محفوظ محلياً')
+            : (myMovieRev ? 'محفوظ' : 'الرأي النصي اختياري');
+          const draftMovieText = draftNotes.has(draftKey(movieK, '0-0'))
+            ? draftNotes.get(draftKey(movieK, '0-0'))
+            : myMovieRev;
+          const movieSpoilerMsg = state.cfg?.user === 'joud'
+            ? `🔒 رأي ${esc(pName)} مخفي لتجنّب الحرق حتى تشاهدي الفيلم.`
+            : `🔒 رأي ${esc(pName)} مخفي لتجنّب الحرق حتى تشاهد الفيلم.`;
+
+          mediaContentHtml = `
+            ${d.me && d.me.in_library ? `
               <div style="margin-top:16px;">
                 <button type="button" class="${watched ? 'btn-ghost' : 'btn-primary'}" style="width:100%;" id="movieWatchToggleBtn">
                   ${watched ? '✓ تمّت مشاهدة الفيلم (اضغط للإلغاء)' : '✓ تحديد الفيلم كمشاهد'}
                 </button>
               </div>
-            `;
-          }
+              <div class="movie-review-box" id="movieReviewBox">
+                <div class="ep-drawer-head">
+                  <span>${state.cfg?.user === 'joud' ? 'رأيكِ في الفيلم (يظهر في «آراؤنا»)' : 'رأيك في الفيلم (يظهر في «آراؤنا»)'}</span>
+                </div>
+                <textarea class="ep-note-input" id="movieReviewInput" dir="auto" maxlength="2000" placeholder="${state.cfg?.user === 'joud' ? 'اكتبي رأيكِ أو ملاحظتكِ عن الفيلم...' : 'اكتب رأيك أو ملاحظتك عن الفيلم...'}">${esc(draftMovieText)}</textarea>
+                <div class="ep-drawer-actions">
+                  <span class="ep-drawer-status ${movieStCls}" id="movieReviewStatus">${movieStTxt}</span>
+                  <div style="display:flex;gap:6px;">
+                    ${myMovieRev ? `<button type="button" class="btn-ghost" style="padding:6px 11px;font-size:12px;" id="movieReviewClearBtn">مسح</button>` : ''}
+                    <button type="button" class="btn-primary" style="width:auto;padding:6px 14px;font-size:12px;" id="movieReviewSaveBtn">حفظ الرأي</button>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+            ${partnerMovieRev ? (movieSpoilerUnlocked ? `
+              <div class="ep-partner-box" style="margin-top:12px;">
+                <div class="ep-partner-box-head">
+                  <span>${esc(reviewAuthorHeading(pCode, 'movie'))}</span>
+                  ${d.partner?.rating ? `<span class="ep-my-rate ltr">★ ${esc(d.partner.rating)}</span>` : ''}
+                </div>
+                <div class="ep-note-text" dir="auto">${esc(partnerMovieRev)}</div>
+              </div>
+            ` : `
+              <div class="ep-spoiler-guard" style="margin-top:12px;">
+                <span>${movieSpoilerMsg}</span>
+                <button type="button" class="btn-ghost" style="padding:5px 10px;font-size:11.5px;" data-reveal-spoiler="0-0">إظهار رغم ذلك</button>
+              </div>
+            `) : ''}
+          `;
         } else if (Array.isArray(d.seasons) && d.seasons.length > 0) {
           const activeSeasonObj = d.seasons.find((s) => s.season === state.detailSeason) || d.seasons[0];
           const airedEps = activeSeasonObj.episodes.filter((e) => e.is_aired);
@@ -4536,7 +5168,7 @@
                             <button type="button" class="rate-chip ${Number(ep.my_rating) === n ? 'active' : ''}" data-ep-rate="${n}" data-season="${ep.season}" data-episode="${ep.episode}">${n}</button>
                           `).join('')}
                         </div>
-                        <textarea class="ep-note-input" dir="auto" maxlength="500" data-ep-note-input="${ek}" placeholder="اكتب رأيك أو ملاحظتك عن الحلقة (اختياري)...">${esc(draftNotes.has(draftKey(itemKey(d.type, d.tmdb_id), ek)) ? draftNotes.get(draftKey(itemKey(d.type, d.tmdb_id), ek)) : (ep.my_note || ''))}</textarea>
+                        <textarea class="ep-note-input" dir="auto" maxlength="2000" data-ep-note-input="${ek}" placeholder="اكتب رأيك أو ملاحظتك عن الحلقة (اختياري)...">${esc(draftNotes.has(draftKey(itemKey(d.type, d.tmdb_id), ek)) ? draftNotes.get(draftKey(itemKey(d.type, d.tmdb_id), ek)) : (ep.my_note || ''))}</textarea>
                         <div class="ep-drawer-actions">
                           ${(() => {
                             const lr = getLocalEpReview(d.tmdb_id, ep.season, ep.episode);
@@ -4556,7 +5188,7 @@
                       ${hasPartnerReview ? (spoilerUnlocked ? `
                         <div class="ep-partner-box">
                           <div class="ep-partner-box-head">
-                            <span>رأي ${esc(pName)}</span>
+                            <span>${esc(reviewAuthorHeading(pCode, 'tv'))}</span>
                             ${ep.partner_rating ? `<span class="ep-my-rate ltr">★ ${esc(ep.partner_rating)}</span>` : ''}
                           </div>
                           ${ep.partner_note ? `<div class="ep-note-text" dir="auto">${esc(ep.partner_note)}</div>` : `<div style="color:var(--text-sec);font-size:11.5px;">${pCode === 'joud' ? 'لم تكتب ملاحظة نصية.' : 'لم يكتب ملاحظة نصية.'}</div>`}
@@ -4691,6 +5323,7 @@
           setPendingFieldKey(k, 'rating', nextShowRating);
         }
         patchRatingAvgBadge(d);
+        upsertLocalReviewFeedEntry(d, season, episode, cleanR, cleanN);
         if (state.tab !== 'search') renderCurrentView();
 
         haptic();
@@ -4793,6 +5426,95 @@
               }
             }
             showToast(err.message || (syncedReview ? 'تم حفظ الرأي، لكن تعذّر تحديث متوسط التقييم' : 'تعذّرت مزامنة تقييم الحلقة — حُفظ محلياً'), 'err');
+          }
+        });
+      }
+
+
+      function saveMovieReview(note) {
+        const d = state.detail;
+        if (!d || d.type !== 'movie' || !d.me || !d.me.in_library) return;
+        const k = itemKey('movie', d.tmdb_id);
+        const cleanN = String(note || '').trim();
+        const revSeqKey = `${k}:rev:0-0`;
+        const seq = nextSeq(epSeq, revSeqKey);
+
+        d.me.review = cleanN;
+        draftNotes.delete(draftKey(k, '0-0'));
+        setLocalEpReview(d.tmdb_id, 0, 0, '', cleanN, false, 'movie');
+        upsertLocalReviewFeedEntry(d, 0, 0, d.me.rating || '', cleanN);
+
+        let revMap = pendingEpisodeReviews.get(k);
+        if (!revMap) {
+          revMap = new Map();
+          pendingEpisodeReviews.set(k, revMap);
+        }
+        revMap.set('0-0', { rating: '', note: cleanN, seq });
+
+        const myEpoch = sessionEpoch;
+        haptic();
+        renderDetailModal();
+        if (state.tab !== 'search') renderCurrentView();
+        const stEl = document.querySelector('#movieReviewStatus');
+        if (stEl) { stEl.textContent = 'جاري الحفظ...'; stEl.className = 'ep-drawer-status'; }
+
+        let syncedReview = false;
+        enqueueItemMutation(k, async () => {
+          if (state.caps.epReview) {
+            try {
+              const payload = cleanN
+                ? { tmdb_id: Number(d.tmdb_id), type: 'movie', season: 0, episode: 0, note: cleanN, include_item: true }
+                : { tmdb_id: Number(d.tmdb_id), type: 'movie', season: 0, episode: 0, delete: true };
+              await apiCall('save_episode_review', payload);
+              syncedReview = true;
+            } catch (revErr) {
+              if (isUnsupportedActionError(revErr)) {
+                state.caps.epReview = false;
+                if (!state.epReviewLocalNotified) {
+                  state.epReviewLocalNotified = true;
+                  showToast('حُفظ الرأي محلياً على جهازك (حدّث الخادم لمزامنته مع الشريك)', 'info');
+                }
+              } else {
+                throw revErr;
+              }
+            }
+          }
+          if (myEpoch !== sessionEpoch || !state.cfg) return null;
+          if (syncedReview && epSeq.get(revSeqKey) === seq) {
+            setLocalEpReview(d.tmdb_id, 0, 0, '', cleanN, true, 'movie');
+          }
+          const rm = pendingEpisodeReviews.get(k);
+          if (rm && rm.get('0-0')?.seq === seq) {
+            rm.delete('0-0');
+            if (rm.size === 0) pendingEpisodeReviews.delete(k);
+          }
+          if (isCurrentDetail(k)) {
+            if (epSeq.get(revSeqKey) === seq) {
+              const sEl = document.querySelector('#movieReviewStatus');
+              if (sEl) {
+                sEl.textContent = syncedReview ? 'تم الحفظ ✓' : 'محفوظ محلياً على جهازك ✓';
+                sEl.className = `ep-drawer-status ${syncedReview ? 'ok' : 'local'}`;
+              }
+            }
+            putDetailsCache(k, state.detail);
+          }
+          return true;
+        }, {
+          onError: (err) => {
+            if (myEpoch !== sessionEpoch || !state.cfg) return;
+            const rm = pendingEpisodeReviews.get(k);
+            if (rm && rm.get('0-0')?.seq === seq) {
+              rm.delete('0-0');
+              if (rm.size === 0) pendingEpisodeReviews.delete(k);
+            }
+            if (isCurrentDetail(k) && epSeq.get(revSeqKey) === seq) {
+              const sEl = document.querySelector('#movieReviewStatus');
+              if (sEl) {
+                sEl.textContent = 'حُفظ محلياً (فشلت المزامنة)';
+                sEl.className = 'ep-drawer-status err';
+              }
+            }
+            showToast(err.message || 'تعذّرت مزامنة رأي الفيلم — حُفظ محلياً', 'err');
           }
         });
       }
@@ -5031,7 +5753,7 @@
             closeModal();
             return;
           }
-          if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches('[data-open-detail]') && !e.target.matches('button, a, input, textarea, select')) {
+          if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches('[data-open-detail], [data-open-review-detail]') && !e.target.matches('button, a, input, textarea, select')) {
             e.preventDefault();
             e.target.click();
           }
@@ -5198,6 +5920,7 @@
             prefetching = false;
             lastQuickTapByKey.clear();
             revealedPartnerSpoilers.clear();
+            expandedFeedReviews.clear();
             itemQueues.clear();
             itemPending.clear();
             itemLastServer.clear();
@@ -5226,13 +5949,14 @@
             state.tab = 'home';
             state.syncing = false;
             state.syncError = '';
-            state.library = { user: '', partner: '', server_date: '', synced_at: '', backend_version: '', me: [], partner_items: [], shared: [], partner_activity: [], stats: null, my_stats: null, user_stats: null, stats_baseline: null };
+            state.library = { user: '', partner: '', server_date: '', synced_at: '', backend_version: '', me: [], partner_items: [], shared: [], partner_activity: [], reviews_feed: [], stats: null, my_stats: null, user_stats: null, stats_baseline: null };
             state.libFilterType = 'all';
             state.libFilterStatus = 'all';
             state.libSort = 'recent';
             state.libQuery = '';
             state.sharedSubTab = 'shared';
             state.partnerFilterStatus = 'all';
+            state.reviewsFilter = 'all';
             state.searchQuery = '';
             state.searchType = 'multi';
             state.searchResults = [];
@@ -5315,12 +6039,16 @@
                 d.me.watched = true;
                 localPatch.watched_count = 1;
                 setPendingFieldKey(k, 'movieWatched', true);
-                patchMovieWatchUI(true);
+                patchFeedWatchedState('movie', d.tmdb_id, 0, 0, true);
+                if (d.partner?.review) renderDetailModal();
+                else patchMovieWatchUI(true);
               } else if (newSt === 'planned') {
                 d.me.watched = false;
                 localPatch.watched_count = 0;
                 setPendingFieldKey(k, 'movieWatched', false);
-                patchMovieWatchUI(false);
+                patchFeedWatchedState('movie', d.tmdb_id, 0, 0, false);
+                if (d.partner?.review) renderDetailModal();
+                else patchMovieWatchUI(false);
               }
             } else if (d.type === 'tv') {
               if (newSt === 'completed' && countUnwatchedAiredInDetail(d) > 0) {
@@ -5385,6 +6113,7 @@
             d.me.rating = val;
             patchRatingUI(val);
             patchLocalLibraryFields(d.tmdb_id, d.type, { rating: val });
+            if (d.type === 'movie') patchFeedMovieRating(d.tmdb_id, val);
             setPendingFieldKey(k, 'rating', val);
             haptic();
 
@@ -5602,6 +6331,8 @@
               detailsCache.delete(k);
               saveDetailsCache();
               if (d.type === 'tv') removeLocalEpReviewsForShow(d.tmdb_id);
+              else removeLocalMovieReview(d.tmdb_id);
+              removeLocalReviewFeedEntry(d.type, d.tmdb_id);
               itemQueues.delete(k);
               itemPending.delete(k);
               itemLastServer.delete(k);
@@ -5632,8 +6363,12 @@
             const seq = nextSeq(fieldSeq, seqKey);
             d.me.watched = targetWatched;
             d.me.list_status = nextStatus;
-            patchMovieWatchUI(targetWatched);
-            patchStatusUI(nextStatus);
+            patchFeedWatchedState('movie', d.tmdb_id, 0, 0, targetWatched);
+            if (d.partner?.review) renderDetailModal();
+            else {
+              patchMovieWatchUI(targetWatched);
+              patchStatusUI(nextStatus);
+            }
             patchLocalLibraryFields(d.tmdb_id, d.type, {
               list_status: nextStatus,
               watched_count: targetWatched ? 1 : 0
@@ -5760,6 +6495,7 @@
             const ek = `${season}-${episode}`;
 
             epObj.watched_by_me = nextWatched;
+            patchFeedWatchedState('tv', d.tmdb_id, season, episode, nextWatched);
             patchEpisodeRowUI(season, episode, nextWatched, true);
             recomputeLocalTvProgressFromDetail(d);
             haptic();
@@ -5812,6 +6548,7 @@
                 const eKey = `${k}:${season}:${ep.episode}`;
                 snapshot.push({ ep, prev: Boolean(ep.watched_by_me), eKey, seq: nextSeq(epSeq, eKey) });
                 ep.watched_by_me = markWatched;
+                patchFeedWatchedState('tv', d.tmdb_id, season, ep.episode, markWatched);
               }
             });
 
@@ -6054,6 +6791,65 @@
           await navigator.serviceWorker.register('./sw.js');
         } catch (_) {}
       }
+
+      // ===== Events: آراؤنا & Movie Review =====
+      document.addEventListener('click', (e) => {
+        const filterBtn = e.target.closest('[data-reviews-filter]');
+        if (filterBtn) {
+          state.reviewsFilter = filterBtn.dataset.reviewsFilter || 'all';
+          haptic();
+          renderCurrentView();
+          return;
+        }
+
+        const expandBtn = e.target.closest('[data-expand-feed-rev]');
+        if (expandBtn) {
+          e.stopPropagation();
+          const ek = expandBtn.dataset.expandFeedRev;
+          if (expandedFeedReviews.has(ek)) expandedFeedReviews.delete(ek);
+          else expandedFeedReviews.add(ek);
+          renderCurrentView();
+          return;
+        }
+
+        const spoilerBtn = e.target.closest('[data-feed-spoiler]');
+        if (spoilerBtn) {
+          e.stopPropagation();
+          revealedPartnerSpoilers.add(spoilerBtn.dataset.feedSpoiler);
+          haptic();
+          renderCurrentView();
+          return;
+        }
+
+        const openRev = e.target.closest('[data-open-review-detail]');
+        if (openRev) {
+          e.stopPropagation();
+          openDetail(Number(openRev.dataset.openReviewDetail), openRev.dataset.type, {
+            season: Number(openRev.dataset.season),
+            episode: Number(openRev.dataset.episode),
+            openReview: openRev.dataset.type === 'tv',
+            focusReview: openRev.dataset.focusReview === '1'
+          });
+          return;
+        }
+
+        if (e.target.closest('#movieReviewSaveBtn')) {
+          const inp = document.querySelector('#movieReviewInput');
+          if (inp) saveMovieReview(inp.value);
+          return;
+        }
+
+        if (e.target.closest('#movieReviewClearBtn')) {
+          saveMovieReview('');
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        if (e.target && e.target.id === 'movieReviewInput' && state.detail && state.detail.type === 'movie') {
+          const dk = draftKey(itemKey('movie', state.detail.tmdb_id), '0-0');
+          draftNotes.set(dk, e.target.value);
+        }
+      });
 
       function init() {
         try {
