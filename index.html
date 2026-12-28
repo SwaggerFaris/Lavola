@@ -2401,14 +2401,14 @@
           : (ep.user_rating !== undefined ? ep.user_rating : ep.rating);
         const rNum = rawR !== '' && rawR !== null && rawR !== undefined && Number(rawR) > 0 ? Number(rawR) : '';
         const rawN = ep.my_note !== undefined ? ep.my_note
-          : (ep.user_note !== undefined ? ep.user_note : ep.note);
+          : (ep.user_note !== undefined ? ep.user_note : (ep.my_review !== undefined ? ep.my_review : ep.note));
         const pRawR = ep.partner_rating;
         const pRNum = pRawR !== '' && pRawR !== null && pRawR !== undefined && Number(pRawR) > 0 ? Number(pRawR) : '';
         return {
           my_rating: rNum,
           my_note: String(rawN || ''),
           partner_rating: pRNum,
-          partner_note: String(ep.partner_note || '')
+          partner_note: String(ep.partner_note || ep.partner_review || '')
         };
       }
 
@@ -2738,7 +2738,8 @@
             backend_version: nextVer,
             me: Array.isArray(data.me) ? data.me : [],
             partner_items: Array.isArray(data.partner_items) ? data.partner_items : [],
-            shared: Array.isArray(data.shared) ? data.shared : []
+            shared: Array.isArray(data.shared) ? data.shared : [],
+            partner_activity: Array.isArray(data.partner_activity) ? data.partner_activity : []
           };
           pendingFieldOverlay.forEach((ov, k) => {
             const [t, idStr] = k.split(':');
@@ -2814,7 +2815,7 @@
         const totalWatchedEps = me.filter((x) => x.type === 'tv').reduce((s, x) => s + (x.watched_count || 0), 0);
 
         const statsHtml = `
-          <button type="button" class="btn-primary" id="pickTonightBtn" style="margin-bottom:12px;">🎲 وش نشوف الليلة؟</button>
+          <button type="button" class="btn-primary" id="pickTonightBtn" style="margin-bottom:12px;">🎲 وش نشوف الليلة؟</button>${partnerActivityHtml()}
           <div class="stats-grid">
             <div class="stat-card">
               <div class="stat-num">${watchingItems.length}</div>
@@ -5035,6 +5036,11 @@
       }
 
       // ===== Extras: tonight picker, library search, backup =====
+      function partnerActivityHtml() {
+        const list = state.library.partner_activity || [];
+        if (!list.length) return '';
+        return `<div class="section-head"><h2 class="section-title"><span class="dot"></span>آخر مشاهدات ${esc(userLabel(partnerKey()))}</h2></div><div class="card-list" style="margin-bottom:14px;">${list.map((a) => `<div class="glass-card" data-open-detail="${Number(a.tmdb_id)}" data-type="${a.type === 'movie' ? 'movie' : 'tv'}" style="cursor:pointer;"><div class="media-title" dir="auto">${esc(a.title)}</div><div class="upnext-meta">${a.type === 'tv' ? `<span class="ltr">S${pad2(a.season)} · E${pad2(a.episode)}</span>` : '<span>فيلم</span>'}<span class="ltr">${esc(String(a.watched_at || '').slice(0, 10))}</span></div></div>`).join('')}</div>`;
+      }
       function pickTonight() {
         const open = (x) => x && (x.list_status === 'planned' || x.list_status === 'watching');
         const partner = new Map((state.library.partner_items || []).map((x) => [itemKey(x.type, x.tmdb_id), x]));
