@@ -38,7 +38,7 @@
       --border-strong: rgba(226, 158, 198, 0.26);
       --text: #F7EFF5;
       --text-sec: #B9A7C0;
-      --text-muted: #7F6E89;
+      --text-muted: #A898B3;
       --accent-1: #C2255C;      /* Wine Burgundy */
       --accent-2: #7C3AED;      /* Midnight Purple */
       --accent-grad: linear-gradient(135deg, #C2255C 0%, #8B2284 52%, #7C3AED 100%);
@@ -68,7 +68,6 @@
       --accent-shadow-strong: rgba(194, 37, 92, 0.42);
       --note-bg: rgba(124, 58, 237, 0.09);
       --note-border: rgba(186, 152, 240, 0.14);
-      --meta-color: #0C0614;
     }
 
     [data-theme="burgundy"] {
@@ -83,7 +82,7 @@
       --border-strong: rgba(240, 162, 188, 0.28);
       --text: #FBF1F4;
       --text-sec: #C6A6B1;
-      --text-muted: #8A6A76;
+      --text-muted: #B393A0;
       --accent-1: #C81E56;
       --accent-2: #881337;
       --accent-grad: linear-gradient(135deg, #E11D5F 0%, #A61B4D 55%, #6B1136 100%);
@@ -107,7 +106,6 @@
       --accent-shadow-strong: rgba(225, 29, 95, 0.44);
       --note-bg: rgba(200, 30, 86, 0.10);
       --note-border: rgba(240, 162, 188, 0.18);
-      --meta-color: #0E050A;
     }
 
     [data-theme="midnight"] {
@@ -122,7 +120,7 @@
       --border-strong: rgba(200, 178, 252, 0.28);
       --text: #F4F1FC;
       --text-sec: #B2A6CA;
-      --text-muted: #766B91;
+      --text-muted: #A196BD;
       --accent-1: #7C3AED;
       --accent-2: #A21CAF;
       --accent-grad: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 50%, #B81D7A 100%);
@@ -146,7 +144,6 @@
       --accent-shadow-strong: rgba(124, 58, 237, 0.46);
       --note-bg: rgba(124, 58, 237, 0.11);
       --note-border: rgba(200, 178, 252, 0.18);
-      --meta-color: #080514;
     }
 
     * {
@@ -773,11 +770,6 @@
       100% { transform: scale(1); }
     }
 
-    .check-btn.busy {
-      opacity: 0.85;
-      border-color: var(--accent-1);
-    }
-
     /* Upcoming Countdown Badge */
     .countdown-box {
       min-width: 60px;
@@ -1252,7 +1244,7 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 0;
+      padding: env(safe-area-inset-top) 0 0;
       animation: fadeIn 0.18s ease;
     }
 
@@ -1269,8 +1261,6 @@
     .modal-sheet {
       width: 100%;
       max-width: 620px;
-      min-height: 62vh;
-      min-height: 62dvh;
       max-height: 90vh;
       max-height: 90dvh;
       display: flex;
@@ -1283,6 +1273,11 @@
       box-shadow: 0 -10px 50px rgba(0,0,0,0.65);
       animation: slideUp 0.22s ease;
       position: relative;
+    }
+
+    .modal-sheet.is-tv {
+      min-height: 62vh;
+      min-height: 62dvh;
     }
 
     @media (min-width: 680px) {
@@ -1917,7 +1912,51 @@
       border-top-color: var(--accent-1);
       animation: spin 0.75s linear infinite;
     }
-    input, textarea, select { font-size: 16px !important; }
+    input[type="text"],
+    input[type="search"],
+    input[type="url"],
+    input[type="password"],
+    input:not([type]),
+    textarea {
+      font-size: 16px !important;
+    }
+    .sort-select {
+      font-size: 12.5px;
+      padding: 6px 12px;
+    }
+    input[type="search"]::-webkit-search-cancel-button,
+    input[type="search"]::-webkit-search-decoration,
+    input[type="search"]::-ms-clear {
+      display: none;
+      -webkit-appearance: none;
+    }
+    [data-open-detail]:focus-visible {
+      outline: 2px solid var(--accent-1);
+      outline-offset: 2px;
+    }
+    .complete-prompt-bar {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--note-bg);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .complete-prompt-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .complete-prompt-actions button {
+      flex: 1;
+      min-width: 120px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+    }
   </style>
 </head>
 <body>
@@ -1956,7 +1995,7 @@
           <label for="cfgToken">رمز التطبيق السري (APP_TOKEN)</label>
           <div class="input-wrap">
             <input id="cfgToken" class="input ltr has-eye" type="password" placeholder="••••••••••••" required>
-            <button type="button" class="eye-btn" data-toggle-pw="cfgToken" aria-label="إظهار أو إخفاء">👁</button>
+            <button type="button" class="eye-btn" data-toggle-pw="cfgToken" aria-label="إظهار أو إخفاء" aria-pressed="false">👁</button>
           </div>
         </div>
 
@@ -1964,7 +2003,7 @@
           <label for="cfgPin">رمز الدخول الشخصي (PIN)</label>
           <div class="input-wrap">
             <input id="cfgPin" class="input ltr has-eye" type="password" inputmode="numeric" placeholder="••••" required>
-            <button type="button" class="eye-btn" data-toggle-pw="cfgPin" aria-label="إظهار أو إخفاء">👁</button>
+            <button type="button" class="eye-btn" data-toggle-pw="cfgPin" aria-label="إظهار أو إخفاء" aria-pressed="false">👁</button>
           </div>
         </div>
 
@@ -1974,7 +2013,8 @@
 
       <div class="setup-note">
         🔒 جميع المفاتيح والبيانات تبقى محفوظة داخل جهازك فقط ولا تُرفع إلى GitHub.<br>
-        📱 <b>ملاحظة لآيفون:</b> أضيفي التطبيق إلى الشاشة الرئيسية من Safari أولاً، ثم سجّلي الدخول من الأيقونة نفسها حتى يبقى محفوظاً دائماً.
+        ⚠️ على الأجهزة المشتركة، استخدم «تغيير الحساب / خروج» بعد الانتهاء لمسح المفاتيح والتقييمات المحلية.<br>
+        📱 <b>ملاحظة لآيفون:</b> أضف التطبيق إلى الشاشة الرئيسية من Safari أولاً، ثم سجّل الدخول من الأيقونة نفسها حتى يبقى محفوظاً دائماً.
       </div>
     </div>
   </section>
@@ -2054,12 +2094,13 @@
       const STORE_CACHE = 'lavola_cache_v1';
       const STORE_DETAILS_CACHE = 'lavola_details_cache_v1';
       const STORE_EP_REVIEWS = 'lavola_ep_reviews_v1';
-      const APP_VERSION = '1.1.1';
+      const APP_VERSION = '1.2.0';
       const DETAILS_CACHE_MAX = 20;
       const SEARCH_CACHE_MAX = 40;
       const WATCH_BATCH_DEBOUNCE_MS = 450;
       const SEARCH_DEBOUNCE_MS = 320;
       const VISIBILITY_SYNC_MIN_MS = 20000;
+      const PREFETCH_COOLDOWN_MS = 20 * 60 * 1000;
 
       const USER_AR = { faris: 'فارس', joud: 'جود' };
       const STATUS_AR = {
@@ -2136,7 +2177,11 @@
       const revealedPartnerSpoilers = new Set();  // "k:s-e"
       const detailsCache = new Map();             // k -> { ts, data }
       const searchCache = new Map();              // "type:q" -> results[]
+      const draftNotes = new Map();               // "k:ek" -> unsaved note draft
       let localEpReviews = {};                    // "user:tmdbId:s-e" -> { rating, note, synced }
+      let lastPrefetchAt = 0;
+      let modalHistoryPushed = false;
+      let completePromptKey = '';
       let searchDebounceTimer = null;
       let searchAbortCtrl = null;
       let searchSeq = 0;
@@ -2399,6 +2444,41 @@
         return localEpReviews[epReviewStoreKey(tmdbId, season, episode)] || null;
       }
 
+      function draftKey(k, ek) {
+        return `${k}:${ek}`;
+      }
+
+      function clearDraftNotesForKey(k) {
+        const prefix = `${k}:`;
+        for (const dk of Array.from(draftNotes.keys())) {
+          if (dk.startsWith(prefix)) draftNotes.delete(dk);
+        }
+      }
+
+      function removeLocalEpReviewsForShow(tmdbId) {
+        const prefix = `${state.cfg?.user || 'anon'}:${Number(tmdbId)}:`;
+        let changed = false;
+        Object.keys(localEpReviews).forEach((rk) => {
+          if (rk.startsWith(prefix)) {
+            delete localEpReviews[rk];
+            changed = true;
+          }
+        });
+        if (changed) saveLocalEpReviews();
+      }
+
+      function countUnwatchedAiredInDetail(d) {
+        if (!d || d.type !== 'tv' || !Array.isArray(d.seasons)) return 0;
+        let count = 0;
+        d.seasons.forEach((s) => {
+          if (s.season <= 0) return;
+          (s.episodes || []).forEach((ep) => {
+            if (ep.is_aired && !ep.watched_by_me) count += 1;
+          });
+        });
+        return count;
+      }
+
       function extractEpReviewFromServer(ep) {
         const rawR = ep.my_rating !== undefined ? ep.my_rating
           : (ep.user_rating !== undefined ? ep.user_rating : ep.rating);
@@ -2629,7 +2709,12 @@
                 const mergedItem = Object.assign({}, finalItem);
                 if (fOv) {
                   if (fOv.list_status !== undefined) mergedItem.list_status = fOv.list_status;
-                  if (fOv.rating !== undefined) mergedItem.rating = fOv.rating;
+                  if (fOv.rating !== undefined) {
+                    mergedItem.rating = fOv.rating;
+                    if (mergedItem.type === 'tv') {
+                      mergedItem.episode_avg_rating = fOv.rating === '' ? null : fOv.rating;
+                    }
+                  }
                   if (fOv.movieWatched !== undefined && mergedItem.type === 'movie') {
                     mergedItem.watched_count = fOv.movieWatched ? 1 : 0;
                   }
@@ -2758,14 +2843,17 @@
             const [t, idStr] = k.split(':');
             const patch = {};
             if (ov.list_status !== undefined) patch.list_status = ov.list_status;
-            if (ov.rating !== undefined) patch.rating = ov.rating;
+            if (ov.rating !== undefined) {
+              patch.rating = ov.rating;
+              if (t === 'tv') patch.episode_avg_rating = ov.rating === '' ? null : ov.rating;
+            }
             if (ov.movieWatched !== undefined && t === 'movie') patch.watched_count = ov.movieWatched ? 1 : 0;
             const it = inMyLibrary(Number(idStr), t);
             if (it) Object.assign(it, patch);
           });
           recomputeSharedLocal();
           saveCache();
-          prefetchUpNext();
+          prefetchUpNext(!silent);
           if (!silent) showToast('تمت المزامنة بنجاح', 'ok');
         } catch (err) {
           state.syncError = err.message || 'تعذّرت المزامنة';
@@ -2797,9 +2885,14 @@
       // =====================================================================
       function applyTvRatings() {
         const avg = (v) => (v === null || v === undefined ? '' : v);
-        [...(state.library.me || []), ...(state.library.partner_items || [])].forEach((x) => { if (x.type === 'tv') x.rating = avg(x.episode_avg_rating); });
+        [...(state.library.me || []), ...(state.library.partner_items || [])].forEach((x) => {
+          if (x.type === 'tv' && x.episode_avg_rating !== undefined) x.rating = avg(x.episode_avg_rating);
+        });
         (state.library.shared || []).forEach((x) => {
-          if (x.type === 'tv') { x.me_rating = avg(x.me_episode_avg_rating); x.partner_rating = avg(x.partner_episode_avg_rating); }
+          if (x.type === 'tv') {
+            if (x.me_episode_avg_rating !== undefined) x.me_rating = avg(x.me_episode_avg_rating);
+            if (x.partner_episode_avg_rating !== undefined) x.partner_rating = avg(x.partner_episode_avg_rating);
+          }
         });
       }
 
@@ -2811,12 +2904,15 @@
           .sort((a, b) => a.season - b.season || a.episode - b.episode);
       }
       let prefetching = false;
-      async function prefetchUpNext() {
-        if (prefetching || !state.cfg) return;
+      async function prefetchUpNext(force = false) {
+        if (prefetching || !state.cfg || state.detail) return;
+        if (!force && Date.now() - lastPrefetchAt < PREFETCH_COOLDOWN_MS) return;
         prefetching = true;
+        lastPrefetchAt = Date.now();
         try {
           const list = (state.library.me || []).filter((x) => x.type === 'tv' && x.list_status === 'watching' && x.next_episode).slice(0, 8);
           for (const it of list) {
+            if (state.detail) break;
             const k = itemKey('tv', it.tmdb_id);
             const isBusy = () => Boolean(itemPending.get(k) || pendingWatchBatch.has(k) || pendingWatchInflight.has(k) || pendingEpisodeReviews.has(k));
             if (isBusy()) continue;
@@ -2831,15 +2927,26 @@
       function renderCurrentView() {
         applyTvRatings();
         $$('.nav-item').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.tab === state.tab);
+          const active = btn.dataset.tab === state.tab;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
         });
         const container = $('#viewContainer');
         if (!container) return;
+        const savedLibChipsScroll = $('#libStatusChips', container)?.scrollLeft || 0;
+        const savedPartnerChipsScroll = $('#partnerStatusChips', container)?.scrollLeft || 0;
 
         if (state.tab === 'home') container.innerHTML = renderHome();
-        else if (state.tab === 'library') container.innerHTML = renderLibrary();
-        else if (state.tab === 'shared') container.innerHTML = renderShared();
-        else if (state.tab === 'search') {
+        else if (state.tab === 'library') {
+          container.innerHTML = renderLibrary();
+          filterLibrary();
+          const libChips = $('#libStatusChips', container);
+          if (libChips && savedLibChipsScroll) libChips.scrollLeft = savedLibChipsScroll;
+        } else if (state.tab === 'shared') {
+          container.innerHTML = renderShared();
+          const pChips = $('#partnerStatusChips', container);
+          if (pChips && savedPartnerChipsScroll) pChips.scrollLeft = savedPartnerChipsScroll;
+        } else if (state.tab === 'search') {
           if ($('#searchForm', container) && $('#searchResultsArea', container)) {
             patchSearchUI();
           } else {
@@ -2906,10 +3013,10 @@
               return `
                 <div class="glass-card">
                   <div class="upnext-row">
-                    <div class="poster-sm" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
+                    <div class="poster-sm" role="button" tabindex="0" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
                       ${posterHtml(it.poster_w154, it.title)}
                     </div>
-                    <div class="upnext-info" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
+                    <div class="upnext-info" role="button" tabindex="0" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
                       <div class="media-title" dir="auto">${esc(it.title)}</div>
                       <div class="upnext-meta">
                         <span class="ltr">S${pad2(it.next_episode.season)} · E${pad2(it.next_episode.episode)}</span>
@@ -2943,11 +3050,9 @@
           <div class="card-list">
             ${upcoming.slice(0, 8).map((it) => {
               const cd = countdownParts(it.days_until_next, it.type);
-              const kindTxt = it.type === 'movie'
-                ? 'إصدار فيلم'
-                : (it.next_episode ? 'موسم قادم' : 'حلقة جديدة');
+              const kindTxt = it.type === 'movie' ? 'إصدار فيلم' : 'حلقة / موسم قادم';
               return `
-                <div class="glass-card" style="cursor:pointer;" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
+                <div class="glass-card" style="cursor:pointer;" role="button" tabindex="0" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
                   <div class="upnext-row">
                     <div class="poster-sm">${posterHtml(it.poster_w154, it.title)}</div>
                     <div class="upnext-info">
@@ -2975,7 +3080,7 @@
           </div>
           <div class="h-shelf">
             ${moviesQueue.slice(0, 12).map((it) => `
-              <div class="shelf-card" data-open-detail="${it.tmdb_id}" data-type="movie">
+              <div class="shelf-card" role="button" tabindex="0" data-open-detail="${it.tmdb_id}" data-type="movie">
                 <div class="shelf-poster">${posterHtml(it.poster_w154, it.title)}</div>
                 <div class="shelf-title" dir="auto">${esc(it.title)}</div>
               </div>
@@ -3017,7 +3122,7 @@
             <button type="button" class="seg-btn ${state.libFilterType === 'tv' ? 'active' : ''}" data-lib-type="tv">مسلسلات</button>
             <button type="button" class="seg-btn ${state.libFilterType === 'movie' ? 'active' : ''}" data-lib-type="movie">أفلام</button>
           </div>
-          <div class="chips-row">
+          <div class="chips-row" id="libStatusChips">
             <button type="button" class="chip ${state.libFilterStatus === 'all' ? 'active' : ''}" data-lib-status="all">الكل</button>
             <button type="button" class="chip ${state.libFilterStatus === 'watching' ? 'active' : ''}" data-lib-status="watching">أتابعه</button>
             <button type="button" class="chip ${state.libFilterStatus === 'planned' ? 'active' : ''}" data-lib-status="planned">في الانتظار</button>
@@ -3046,12 +3151,14 @@
         return `${controls}
           <div class="poster-grid">
             ${items.map((it) => {
-              const pct = it.total_aired_episodes > 0 ? Math.min(100, Math.round((it.watched_count / it.total_aired_episodes) * 100)) : 0;
+              const pct = it.type === 'movie'
+                ? ((Number(it.watched_count) > 0 || it.list_status === 'completed') ? 100 : 0)
+                : (it.total_aired_episodes > 0 ? Math.min(100, Math.round((it.watched_count / it.total_aired_episodes) * 100)) : 0);
               const footText = it.type === 'movie'
                 ? (it.list_status === 'completed' ? 'تمت المشاهدة' : (it.days_until_next !== null && typeof it.days_until_next !== 'undefined' && it.days_until_next >= 0 ? countdownInlineLabel(it.days_until_next, 'movie') : STATUS_SHORT[it.list_status]))
                 : `${it.watched_count}/${it.total_aired_episodes}`;
               return `
-                <div class="grid-card" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
+                <div class="grid-card" role="button" tabindex="0" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
                   <div class="grid-poster">
                     ${posterHtml(it.poster_w342 || it.poster_w154, it.title)}
                     <span class="badge-top-right">${it.type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
@@ -3115,7 +3222,7 @@
                   ? (s.partner_watched ? 'مشاهد' : STATUS_SHORT[s.partner_status])
                   : (s.partner_next || `${s.partner_watched}/${s.total_aired_episodes}`);
                 return `
-                  <div class="glass-card" style="cursor:pointer;" data-open-detail="${s.tmdb_id}" data-type="${s.type}">
+                  <div class="glass-card" style="cursor:pointer;" role="button" tabindex="0" data-open-detail="${s.tmdb_id}" data-type="${s.type}">
                     <div class="upnext-row" style="align-items:flex-start;">
                       <div class="poster-sm">${posterHtml(s.poster_w154, s.title)}</div>
                       <div class="upnext-info">
@@ -3151,7 +3258,7 @@
         }
 
         const pFilters = `
-          <div class="chips-row">
+          <div class="chips-row" id="partnerStatusChips">
             <button type="button" class="chip ${state.partnerFilterStatus === 'all' ? 'active' : ''}" data-p-status="all">الكل</button>
             <button type="button" class="chip ${state.partnerFilterStatus === 'watching' ? 'active' : ''}" data-p-status="watching">${watchingFilterLbl}</button>
             <button type="button" class="chip ${state.partnerFilterStatus === 'planned' ? 'active' : ''}" data-p-status="planned">في الانتظار</button>
@@ -3176,9 +3283,11 @@
               const mine = inMyLibrary(it.tmdb_id, it.type);
               const k = itemKey(it.type, it.tmdb_id);
               const busy = state.busyKeys.has(k);
-              const pct = it.total_aired_episodes > 0 ? Math.min(100, Math.round((it.watched_count / it.total_aired_episodes) * 100)) : 0;
+              const pct = it.type === 'movie'
+                ? ((Number(it.watched_count) > 0 || it.list_status === 'completed') ? 100 : 0)
+                : (it.total_aired_episodes > 0 ? Math.min(100, Math.round((it.watched_count / it.total_aired_episodes) * 100)) : 0);
               return `
-                <div class="grid-card" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
+                <div class="grid-card" role="button" tabindex="0" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
                   <div class="grid-poster">
                     ${posterHtml(it.poster_w342 || it.poster_w154, it.title)}
                     <span class="badge-top-right">${it.type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
@@ -3239,10 +3348,10 @@
               return `
                 <div class="glass-card">
                   <div class="upnext-row">
-                    <div class="poster-sm" data-open-detail="${r.tmdb_id}" data-type="${r.type}">
+                    <div class="poster-sm" role="button" tabindex="0" data-open-detail="${r.tmdb_id}" data-type="${r.type}">
                       ${posterHtml(r.poster_w154, r.title)}
                     </div>
-                    <div class="upnext-info" data-open-detail="${r.tmdb_id}" data-type="${r.type}">
+                    <div class="upnext-info" role="button" tabindex="0" data-open-detail="${r.tmdb_id}" data-type="${r.type}">
                       <div class="media-title" dir="auto">${esc(r.title)}</div>
                       <div class="upnext-meta">
                         <span>${r.type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
@@ -3363,9 +3472,11 @@
         showToast('جاري إضافة العمل وجلب الحلقات...', 'info');
 
         return new Promise((resolve) => {
+          let addedRes = null;
+          let failedErr = null;
           enqueueItemMutation(k, async () => {
             const data = await apiCall('add', { tmdb_id: Number(tmdbId), type, list_status: status }, null, 45000);
-            if (data.item) upsertMyItemLocal(data.item);
+            addedRes = data;
             haptic();
             showToast('تمت الإضافة إلى مكتبتك ✓', 'ok');
             if (isCurrentDetail(k)) {
@@ -3381,20 +3492,24 @@
               setModalSyncPill('تمت الإضافة ✓', 'ok', 1600);
               renderDetailModal();
             }
-            state.busyKeys.delete(k);
-            renderCurrentView();
-            resolve({ ok: true, item: data.item || null });
             return data;
           }, {
             onError: (err) => {
-              state.busyKeys.delete(k);
+              failedErr = err;
               showToast(err.message || 'تعذّرت الإضافة', 'err');
               if (isCurrentDetail(k)) {
                 setModalSyncPill('تعذّرت الإضافة', 'err', 2600);
                 renderDetailModal();
               }
+            }
+          }).then(() => {
+            state.busyKeys.delete(k);
+            if (failedErr) {
               renderCurrentView();
-              resolve({ ok: false, error: err });
+              resolve({ ok: false, error: failedErr });
+            } else {
+              if (state.tab === 'search') renderCurrentView();
+              resolve({ ok: true, item: addedRes?.item || null });
             }
           });
         });
@@ -3758,6 +3873,11 @@
         state.detailConfirmDelete = false;
         state.detailRefreshing = false;
         state.openEpReviewKey = '';
+        completePromptKey = '';
+        if (!modalHistoryPushed) {
+          history.pushState({ lavolaModal: true }, '');
+          modalHistoryPushed = true;
+        }
 
         const cached = getDetailsCache(k);
         if (cached) {
@@ -3813,6 +3933,8 @@
         const shell = ensureDetailShell(state.detail.title || '');
         if (!shell) return;
         const { scrollEl, contentEl } = shell;
+        const sheetEl = $('.modal-sheet');
+        if (sheetEl) sheetEl.classList.toggle('is-tv', state.detail.type === 'tv');
 
         if (state.detail.loading) {
           contentEl.innerHTML = `
@@ -3887,6 +4009,15 @@
                 : `<button type="button" class="btn-danger" id="detailDeleteAskBtn">حذف من مكتبتي</button>`
               }
             </div>
+            ${d.type === 'tv' && completePromptKey === itemKey(d.type, d.tmdb_id) && countUnwatchedAiredInDetail(d) > 0 ? `
+              <div class="complete-prompt-bar" id="completePromptBar">
+                <span>تحديد جميع الحلقات المعروضة المتبقية (${countUnwatchedAiredInDetail(d)}) كمشاهدة أيضاً؟</span>
+                <div class="complete-prompt-actions">
+                  <button type="button" class="btn-primary" id="completeAllEpsYesBtn">نعم، حدّد الكل</button>
+                  <button type="button" class="btn-ghost" id="completeAllEpsNoBtn">لا، الحالة فقط</button>
+                </div>
+              </div>
+            ` : ''}
           `;
         }
 
@@ -3912,13 +4043,13 @@
             <div class="sub-label" style="margin-top:18px;">المواسم</div>
             <div class="chips-row" id="detailSeasonChips">
               ${d.seasons.map((s) => `
-                <button type="button" class="chip ltr ${s.season === activeSeasonObj.season ? 'active' : ''}" data-detail-season="${s.season}">Season ${s.season}</button>
+                <button type="button" class="chip ${s.season === 0 ? '' : 'ltr'} ${s.season === activeSeasonObj.season ? 'active' : ''}" data-detail-season="${s.season}">${s.season === 0 ? 'حلقات خاصة' : `Season ${s.season}`}</button>
               `).join('')}
             </div>
 
             <div class="ep-header">
               <span style="font-size:12.5px;color:var(--text-sec);font-weight:600;">
-                الحلقات المتاحة: <span class="ltr" id="seasonProgressCount">${watchedAired}/${airedEps.length}</span>
+                الحلقات المتاحة: <span class="ltr" id="seasonProgressCount">${watchedAired}/${airedEps.length}</span>${activeSeasonObj.season === 0 ? ' <span style="font-size:11px;color:var(--text-muted);">(لا تُحسب ضمن التقدم)</span>' : ''}
               </span>
               ${d.me && d.me.in_library && airedEps.length > 0 ? `
                 <button type="button" class="btn-ghost" id="markSeasonBtn" style="padding:6px 11px;font-size:12px;" data-mark-season="${activeSeasonObj.season}" data-watched="${allWatched ? '0' : '1'}">
@@ -3976,7 +4107,7 @@
                             <button type="button" class="rate-chip ${Number(ep.my_rating) === n ? 'active' : ''}" data-ep-rate="${n}" data-season="${ep.season}" data-episode="${ep.episode}">${n}</button>
                           `).join('')}
                         </div>
-                        <textarea class="ep-note-input" dir="auto" maxlength="500" data-ep-note-input="${ek}" placeholder="اكتب رأيك أو ملاحظتك عن الحلقة (اختياري)...">${esc(ep.my_note || '')}</textarea>
+                        <textarea class="ep-note-input" dir="auto" maxlength="500" data-ep-note-input="${ek}" placeholder="اكتب رأيك أو ملاحظتك عن الحلقة (اختياري)...">${esc(draftNotes.has(draftKey(itemKey(d.type, d.tmdb_id), ek)) ? draftNotes.get(draftKey(itemKey(d.type, d.tmdb_id), ek)) : (ep.my_note || ''))}</textarea>
                         <div class="ep-drawer-actions">
                           <span class="ep-drawer-status" data-ep-drawer-status="${ek}">${hasMyRate || hasMyNote ? (getLocalEpReview(d.tmdb_id, ep.season, ep.episode)?.synced === false ? 'محفوظ محلياً' : 'محفوظ') : 'التقييم والرأي اختياريان'}</span>
                           <div style="display:flex;gap:6px;">
@@ -3991,7 +4122,7 @@
                             <span>رأي ${esc(pName)}</span>
                             ${ep.partner_rating ? `<span class="ep-my-rate ltr">★ ${esc(ep.partner_rating)}</span>` : ''}
                           </div>
-                          ${ep.partner_note ? `<div class="ep-note-text" dir="auto">${esc(ep.partner_note)}</div>` : `<div style="color:var(--text-sec);font-size:11.5px;">لم يكتب ملاحظة نصية.</div>`}
+                          ${ep.partner_note ? `<div class="ep-note-text" dir="auto">${esc(ep.partner_note)}</div>` : `<div style="color:var(--text-sec);font-size:11.5px;">${pCode === 'joud' ? 'لم تكتب ملاحظة نصية.' : 'لم يكتب ملاحظة نصية.'}</div>`}
                         </div>
                       ` : `
                         <div class="ep-spoiler-guard">
@@ -4096,6 +4227,7 @@
 
         epObj.my_rating = cleanR;
         epObj.my_note = cleanN;
+        draftNotes.delete(draftKey(k, ek));
         setLocalEpReview(d.tmdb_id, season, episode, cleanR, cleanN, false);
 
         let revMap = pendingEpisodeReviews.get(k);
@@ -4185,12 +4317,14 @@
             if (rm.size === 0) pendingEpisodeReviews.delete(k);
           }
 
-          const stEl = document.querySelector(`[data-ep-drawer-status="${ek}"]`);
-          if (stEl) {
-            stEl.textContent = syncedReview ? 'تم الحفظ ✓' : 'محفوظ محلياً على جهازك ✓';
-            stEl.className = `ep-drawer-status ${syncedReview ? 'ok' : 'local'}`;
+          if (isCurrentDetail(k)) {
+            const stEl = document.querySelector(`[data-ep-drawer-status="${ek}"]`);
+            if (stEl) {
+              stEl.textContent = syncedReview ? 'تم الحفظ ✓' : 'محفوظ محلياً على جهازك ✓';
+              stEl.className = `ep-drawer-status ${syncedReview ? 'ok' : 'local'}`;
+            }
+            putDetailsCache(k, state.detail);
           }
-          if (isCurrentDetail(k)) putDetailsCache(k, state.detail);
           return avgRes;
         }, {
           onError: (err) => {
@@ -4199,10 +4333,12 @@
               rm.delete(ek);
               if (rm.size === 0) pendingEpisodeReviews.delete(k);
             }
-            const stEl = document.querySelector(`[data-ep-drawer-status="${ek}"]`);
-            if (stEl) {
-              stEl.textContent = 'حُفظ محلياً (فشلت المزامنة)';
-              stEl.className = 'ep-drawer-status err';
+            if (isCurrentDetail(k)) {
+              const stEl = document.querySelector(`[data-ep-drawer-status="${ek}"]`);
+              if (stEl) {
+                stEl.textContent = 'حُفظ محلياً (فشلت المزامنة)';
+                stEl.className = 'ep-drawer-status err';
+              }
             }
             showToast(err.message || 'تعذّرت مزامنة تقييم الحلقة — حُفظ محلياً', 'err');
           }
@@ -4215,7 +4351,12 @@
       function openSettings() {
         document.body.classList.add('modal-open');
         state.detail = null;
+        completePromptKey = '';
         state.settingsConfirmLogout = false;
+        if (!modalHistoryPushed) {
+          history.pushState({ lavolaModal: true }, '');
+          modalHistoryPushed = true;
+        }
         renderSettingsModal();
       }
 
@@ -4276,14 +4417,17 @@
                   <div class="setup-note" style="margin-top:16px;">
                     <b>تثبيت التطبيق على الشاشة الرئيسية:</b><br>
                     • <b>Samsung / Android:</b> من Chrome اضغط القائمة (⋮) ثم <i>تثبيت التطبيق / إضافة إلى الشاشة الرئيسية</i>.<br>
-                    • <b>iPhone (Safari):</b> اضغط زر المشاركة ثم <i>إضافة إلى الصفحة الرئيسية</i>، وسجّلي الدخول من الأيقونة.
+                    • <b>iPhone (Safari):</b> اضغط زر المشاركة ثم <i>إضافة إلى الصفحة الرئيسية</i>، وسجّل الدخول من الأيقونة.
                   </div>
 
                   <div class="detail-actions" style="margin-top:16px;">
                     <button type="button" class="btn-ghost" id="hardReloadBtn">↻ تحديث التطبيق ومسح الكاش</button>
+                    <button type="button" class="btn-ghost" id="backupBtn">حفظ نسخة احتياطية</button>
+                    <button type="button" class="btn-ghost" id="restoreBackupBtn">استعادة نسخة</button>
+                    <input type="file" id="restoreBackupInput" accept="application/json,.json" class="hidden">
                     ${state.settingsConfirmLogout
                       ? `<button type="button" class="btn-danger" id="logoutConfirmBtn">تأكيد تسجيل الخروج</button><button type="button" class="btn-ghost btn-cancel-inline" id="logoutCancelBtn">إلغاء</button>`
-                      : `<button type="button" class="btn-ghost" id="backupBtn">حفظ نسخة احتياطية</button><button type="button" class="btn-danger" id="logoutAskBtn">تغيير الحساب / خروج</button>`
+                      : `<button type="button" class="btn-danger" id="logoutAskBtn">تغيير الحساب / خروج</button>`
                     }
                   </div>
                 </div>
@@ -4293,8 +4437,12 @@
         `;
       }
 
-      function closeModal() {
+      function closeModal(fromPop = false) {
         flushAllPendingWatchBatches();
+        if (state.detail && !state.detail.loading) {
+          clearDraftNotesForKey(itemKey(state.detail.type, state.detail.tmdb_id));
+        }
+        completePromptKey = '';
         detailOpenSeq += 1;
         clearTimeout(modalSyncHideTimer);
         document.body.classList.remove('modal-open');
@@ -4305,6 +4453,12 @@
         state.settingsConfirmLogout = false;
         const root = $('#modalRoot');
         if (root) root.innerHTML = '';
+        if (modalHistoryPushed) {
+          modalHistoryPushed = false;
+          if (!fromPop) {
+            try { history.back(); } catch (_) {}
+          }
+        }
       }
 
       // =====================================================================
@@ -4337,7 +4491,10 @@
           btn.addEventListener('click', () => {
             const inp = document.getElementById(btn.dataset.togglePw);
             if (!inp) return;
-            inp.type = inp.type === 'password' ? 'text' : 'password';
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+            btn.textContent = show ? '🙈' : '👁';
           });
         });
 
@@ -4355,6 +4512,11 @@
 
           if (!apiUrl.startsWith('https://')) {
             errBox.textContent = 'الرابط يجب أن يبدأ بـ https://';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          if (/\/dev(\?.*)?$/i.test(apiUrl)) {
+            errBox.textContent = 'الرابط ينتهي بـ /dev (نسخة اختبار مؤقتة). استخدم رابط النشر الذي ينتهي بـ /exec.';
             errBox.classList.remove('hidden');
             return;
           }
@@ -4408,9 +4570,21 @@
           }
         }, true);
 
-        // Keyboard Escape closes modal
+        // Keyboard Escape closes modal & Enter/Space activates card buttons
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && $('#modalRoot').innerHTML) closeModal();
+          if (e.key === 'Escape' && $('#modalRoot').innerHTML) {
+            closeModal();
+            return;
+          }
+          if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches('[data-open-detail]') && !e.target.matches('button, a, input, textarea, select')) {
+            e.preventDefault();
+            e.target.click();
+          }
+        });
+
+        // Mobile hardware/gesture back button closes active modal
+        window.addEventListener('popstate', () => {
+          if (modalHistoryPushed && $('#modalRoot')?.innerHTML) closeModal(true);
         });
 
         // Delegated clicks inside main & modalRoot
@@ -4570,7 +4744,10 @@
             epSeq.clear();
             detailsCache.clear();
             searchCache.clear();
+            draftNotes.clear();
             localEpReviews = {};
+            completePromptKey = '';
+            lastPrefetchAt = 0;
             searchSeq += 1;
             detailOpenSeq += 1;
             lastSyncAttemptAt = 0;
@@ -4579,6 +4756,7 @@
               localStorage.removeItem(STORE_CFG);
               localStorage.removeItem(STORE_CACHE);
               localStorage.removeItem(STORE_DETAILS_CACHE);
+              localStorage.removeItem(STORE_EP_REVIEWS);
             } catch (_) {}
 
             state.cfg = null;
@@ -4620,6 +4798,29 @@
             if (tw) tw.innerHTML = '';
 
             showSetup();
+            return;
+          }
+
+          // Extras: tonight picker, backup, restore, clear library query
+          if (target.closest('#pickTonightBtn')) {
+            pickTonight();
+            return;
+          }
+          if (target.closest('#backupBtn')) {
+            downloadBackup();
+            return;
+          }
+          if (target.closest('#restoreBackupBtn')) {
+            const inp = $('#restoreBackupInput');
+            if (inp) { inp.value = ''; inp.click(); }
+            return;
+          }
+          if (target.closest('#clearLibQueryBtn')) {
+            state.libQuery = '';
+            const inp = $('#libQuery');
+            if (inp) inp.value = '';
+            filterLibrary();
+            if (inp) inp.focus();
             return;
           }
 
@@ -4667,6 +4868,15 @@
                 localPatch.watched_count = 0;
                 setPendingFieldKey(k, 'movieWatched', false);
                 patchMovieWatchUI(false);
+              }
+            } else if (d.type === 'tv') {
+              if (newSt === 'completed' && countUnwatchedAiredInDetail(d) > 0) {
+                completePromptKey = k;
+                renderDetailModal();
+              } else if (completePromptKey === k) {
+                completePromptKey = '';
+                const bar = $('#completePromptBar');
+                if (bar) bar.remove();
               }
             }
             patchLocalLibraryFields(d.tmdb_id, d.type, localPatch);
@@ -4822,6 +5032,57 @@
             return;
           }
 
+          if (target.closest('#completeAllEpsNoBtn')) {
+            completePromptKey = '';
+            const bar = $('#completePromptBar');
+            if (bar) bar.remove();
+            return;
+          }
+
+          if (target.closest('#completeAllEpsYesBtn') && d.type === 'tv' && d.me && d.me.in_library) {
+            completePromptKey = '';
+            flushWatchBatch(k, d.tmdb_id);
+            const seasonsToMark = (d.seasons || []).filter((s) => s.season > 0 && (s.episodes || []).some((ep) => ep.is_aired && !ep.watched_by_me));
+            if (seasonsToMark.length === 0) {
+              renderDetailModal();
+              return;
+            }
+            const snapshot = [];
+            seasonsToMark.forEach((sObj) => {
+              sObj.episodes.forEach((ep) => {
+                if (ep.is_aired && !ep.watched_by_me) {
+                  const eKey = `${k}:${sObj.season}:${ep.episode}`;
+                  snapshot.push({ season: sObj.season, ep, prev: false, eKey, seq: nextSeq(epSeq, eKey) });
+                  ep.watched_by_me = true;
+                }
+              });
+            });
+            recomputeLocalTvProgressFromDetail(d);
+            renderDetailModal();
+            haptic();
+
+            enqueueItemMutation(k, async () => {
+              let lastRes = null;
+              for (const sObj of seasonsToMark) {
+                lastRes = await apiCall('mark_season', { tmdb_id: d.tmdb_id, season: sObj.season, watched: true }, null, 45000);
+              }
+              if (isCurrentDetail(k)) putDetailsCache(k, state.detail);
+              return lastRes;
+            }, {
+              onError: (err) => {
+                snapshot.forEach(({ ep, prev, eKey, seq }) => {
+                  if (epSeq.get(eKey) === seq) ep.watched_by_me = prev;
+                });
+                if (isCurrentDetail(k)) {
+                  recomputeLocalTvProgressFromDetail(d);
+                  renderDetailModal();
+                }
+                showToast(err.message || 'تعذّر تحديد جميع الحلقات', 'err');
+              }
+            });
+            return;
+          }
+
           if (target.closest('#detailDeleteConfirmBtn') && !state.busyKeys.has(k)) {
             state.busyKeys.add(k);
             const oldT = pendingWatchTimers.get(k);
@@ -4829,6 +5090,8 @@
             pendingWatchBatch.delete(k);
             pendingEpisodeReviews.delete(k);
             pendingFieldOverlay.delete(k);
+            clearDraftNotesForKey(k);
+            completePromptKey = '';
             const delBtn = $('#detailDeleteConfirmBtn');
             const cancelBtn = $('#detailDeleteCancelBtn');
             if (delBtn) {
@@ -4837,17 +5100,24 @@
             }
             if (cancelBtn) cancelBtn.disabled = true;
             try {
+              const queued = itemQueues.get(k);
+              if (queued) await queued.catch(() => {});
               await apiCall('remove_item', { tmdb_id: d.tmdb_id, type: d.type, delete_watched: true });
               removeMyItemLocal(d.tmdb_id, d.type);
               detailsCache.delete(k);
               saveDetailsCache();
+              if (d.type === 'tv') removeLocalEpReviewsForShow(d.tmdb_id);
+              itemQueues.delete(k);
+              itemPending.delete(k);
+              itemLastServer.delete(k);
               closeModal();
               showToast('تم الحذف من مكتبتك', 'ok');
               renderCurrentView();
             } catch (err) {
               showToast(err.message || 'تعذّر الحذف', 'err');
-              state.busyKeys.delete(k);
               if (isCurrentDetail(k)) renderDetailModal();
+            } finally {
+              state.busyKeys.delete(k);
             }
             return;
           }
@@ -5010,7 +5280,21 @@
             });
             setModalSyncPill('جاري الحفظ...', 'busy', 0);
             scheduleWatchBatchFlush(k, d.tmdb_id);
-            if (state.openEpReviewKey === ek) renderDetailModal();
+            if (state.openEpReviewKey === ek) {
+              const activeNote = document.querySelector(`[data-ep-note-input="${ek}"]`);
+              const wasFocused = Boolean(activeNote && document.activeElement === activeNote);
+              const selStart = wasFocused ? activeNote.selectionStart : 0;
+              const selEnd = wasFocused ? activeNote.selectionEnd : 0;
+              if (activeNote) draftNotes.set(draftKey(k, ek), activeNote.value);
+              renderDetailModal();
+              if (wasFocused) {
+                const nextNote = document.querySelector(`[data-ep-note-input="${ek}"]`);
+                if (nextNote) {
+                  nextNote.focus();
+                  try { nextNote.setSelectionRange(selStart, selEnd); } catch (_) {}
+                }
+              }
+            }
             return;
           }
 
@@ -5064,6 +5348,16 @@
 
         // Live debounced search input (keeps keyboard open & focus locked!)
         document.addEventListener('input', (e) => {
+          if (e.target && e.target.id === 'libQuery') {
+            state.libQuery = e.target.value;
+            filterLibrary();
+            return;
+          }
+          if (e.target && e.target.hasAttribute('data-ep-note-input') && state.detail && !state.detail.loading) {
+            const ek = e.target.getAttribute('data-ep-note-input');
+            draftNotes.set(draftKey(itemKey(state.detail.type, state.detail.tmdb_id), ek), e.target.value);
+            return;
+          }
           if (e.target && e.target.id === 'searchInput') {
             const val = e.target.value;
             state.searchQuery = val;
@@ -5096,6 +5390,11 @@
           if (e.target && e.target.id === 'libSortSelect') {
             state.libSort = e.target.value;
             renderCurrentView();
+            return;
+          }
+          if (e.target && e.target.id === 'restoreBackupInput') {
+            const file = e.target.files && e.target.files[0];
+            if (file) restoreBackupFile(file);
           }
         });
 
@@ -5116,9 +5415,9 @@
 
       // ===== Extras: tonight picker, library search, backup =====
       function partnerActivityHtml() {
-        const list = state.library.partner_activity || [];
+        const list = (state.library.partner_activity || []).slice(0, 3);
         if (!list.length) return '';
-        return `<div class="section-head"><h2 class="section-title"><span class="dot"></span>آخر مشاهدات ${esc(userLabel(partnerKey()))}</h2></div><div class="card-list" style="margin-bottom:14px;">${list.map((a) => `<div class="glass-card" data-open-detail="${Number(a.tmdb_id)}" data-type="${a.type === 'movie' ? 'movie' : 'tv'}" style="cursor:pointer;"><div class="media-title" dir="auto">${esc(a.title)}</div><div class="upnext-meta">${a.type === 'tv' ? `<span class="ltr">S${pad2(a.season)} · E${pad2(a.episode)}</span>` : '<span>فيلم</span>'}<span class="ltr">${esc(String(a.watched_at || '').slice(0, 10))}</span></div></div>`).join('')}</div>`;
+        return `<div class="section-head"><h2 class="section-title"><span class="dot"></span>آخر مشاهدات ${esc(userLabel(partnerKey()))}</h2></div><div class="card-list" style="margin-bottom:14px;">${list.map((a) => `<div class="glass-card" role="button" tabindex="0" data-open-detail="${Number(a.tmdb_id)}" data-type="${a.type === 'movie' ? 'movie' : 'tv'}" style="cursor:pointer;"><div class="media-title" dir="auto">${esc(a.title)}</div><div class="upnext-meta">${a.type === 'tv' ? `<span class="ltr">S${pad2(a.season)} · E${pad2(a.episode)}</span>` : '<span>فيلم</span>'}<span class="ltr">${esc(String(a.watched_at || '').slice(0, 10))}</span></div></div>`).join('')}</div>`;
       }
       function pickTonight() {
         const open = (x) => x && (x.list_status === 'planned' || x.list_status === 'watching');
@@ -5173,19 +5472,50 @@
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       }
-      document.addEventListener('click', (e) => {
-        if (e.target.closest('#pickTonightBtn')) pickTonight();
-        if (e.target.closest('#backupBtn')) downloadBackup();
-        if (e.target.closest('#clearLibQueryBtn')) {
-          state.libQuery = '';
-          const inp = $('#libQuery');
-          if (inp) inp.value = '';
-          filterLibrary();
-          if (inp) inp.focus();
+      async function restoreBackupFile(file) {
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!data || typeof data !== 'object' || !data.library || !Array.isArray(data.library.me)) {
+            showToast('ملف النسخة الاحتياطية غير صالح', 'err');
+            return;
+          }
+          if (data.user && state.cfg?.user && data.user !== state.cfg.user) {
+            showToast(`هذه النسخة تخص حساب ${userLabel(data.user)} وليست لحسابك الحالي`, 'err');
+            return;
+          }
+          state.library = {
+            user: data.library.user || state.cfg?.user || '',
+            partner: data.library.partner || partnerKey(),
+            server_date: data.library.server_date || state.library.server_date || '',
+            synced_at: data.library.synced_at || new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
+            backend_version: data.library.backend_version || state.library.backend_version || '',
+            me: Array.isArray(data.library.me) ? data.library.me : [],
+            partner_items: Array.isArray(data.library.partner_items) ? data.library.partner_items : [],
+            shared: Array.isArray(data.library.shared) ? data.library.shared : [],
+            partner_activity: Array.isArray(data.library.partner_activity) ? data.library.partner_activity : []
+          };
+          if (data.episode_reviews && typeof data.episode_reviews === 'object' && !Array.isArray(data.episode_reviews)) {
+            const safeReviews = {};
+            Object.keys(data.episode_reviews).forEach((rk) => {
+              if (rk === '__proto__' || rk === 'constructor' || rk === 'prototype') return;
+              const rv = data.episode_reviews[rk];
+              if (rv && typeof rv === 'object') safeReviews[rk] = rv;
+            });
+            localEpReviews = safeReviews;
+            saveLocalEpReviews();
+          }
+          detailsCache.clear();
+          saveDetailsCache();
+          recomputeSharedLocal();
+          saveCache();
+          renderCurrentView();
+          if ($('#backupBtn')) renderSettingsModal();
+          showToast('تمت استعادة النسخة محلياً (اضغط مزامنة للتحديث مع الخادم)', 'ok');
+        } catch (_) {
+          showToast('تعذّرت قراءة ملف النسخة الاحتياطية', 'err');
         }
-      });
-      document.addEventListener('input', (e) => { if (e.target.id === 'libQuery') { state.libQuery = e.target.value; filterLibrary(); } });
-      new MutationObserver(filterLibrary).observe(document.getElementById('viewContainer'), { childList: true });
+      }
 
       async function registerSW() {
         if (!('serviceWorker' in navigator)) return;
