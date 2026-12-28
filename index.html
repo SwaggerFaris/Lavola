@@ -2095,10 +2095,10 @@
       const STORE_CACHE = 'lavola_cache_v1';
       const STORE_DETAILS_CACHE = 'lavola_details_cache_v1';
       const STORE_EP_REVIEWS = 'lavola_ep_reviews_v1';
-      const APP_VERSION = '1.2.0';
+      const APP_VERSION = '1.2.2';
       const DETAILS_CACHE_MAX = 20;
       const SEARCH_CACHE_MAX = 40;
-      const WATCH_BATCH_DEBOUNCE_MS = 1200;
+      const WATCH_BATCH_DEBOUNCE_MS = 450;
       const SEARCH_DEBOUNCE_MS = 320;
       const VISIBILITY_SYNC_MIN_MS = 20000;
       const PREFETCH_COOLDOWN_MS = 20 * 60 * 1000;
@@ -2636,6 +2636,7 @@
         try {
           const resp = await fetch(cfg.apiUrl, {
             method: 'POST',
+            keepalive: /mark_|batch_watched/.test(String(action)),
             redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(Object.assign({
@@ -4424,8 +4425,6 @@
                   <div class="detail-actions" style="margin-top:16px;">
                     <button type="button" class="btn-ghost" id="hardReloadBtn">↻ تحديث التطبيق ومسح الكاش</button>
                     <button type="button" class="btn-ghost" id="backupBtn">حفظ نسخة احتياطية</button>
-                    <button type="button" class="btn-ghost" id="restoreBackupBtn">استعادة نسخة</button>
-                    <input type="file" id="restoreBackupInput" accept="application/json,.json" class="hidden">
                     ${state.settingsConfirmLogout
                       ? `<button type="button" class="btn-danger" id="logoutConfirmBtn">تأكيد تسجيل الخروج</button><button type="button" class="btn-ghost btn-cancel-inline" id="logoutCancelBtn">إلغاء</button>`
                       : `<button type="button" class="btn-danger" id="logoutAskBtn">تغيير الحساب / خروج</button>`
@@ -4811,11 +4810,6 @@
             downloadBackup();
             return;
           }
-          if (target.closest('#restoreBackupBtn')) {
-            const inp = $('#restoreBackupInput');
-            if (inp) { inp.value = ''; inp.click(); }
-            return;
-          }
           if (target.closest('#clearLibQueryBtn')) {
             state.libQuery = '';
             const inp = $('#libQuery');
@@ -5079,6 +5073,10 @@
                   renderDetailModal();
                 }
                 showToast(err.message || 'تعذّر تحديد جميع الحلقات', 'err');
+                setTimeout(async () => {
+                  await syncLibrary(true);
+                  if (isCurrentDetail(k)) openDetail(d.tmdb_id, d.type);
+                }, 0);
               }
             });
             return;
@@ -5393,10 +5391,6 @@
             renderCurrentView();
             return;
           }
-          if (e.target && e.target.id === 'restoreBackupInput') {
-            const file = e.target.files && e.target.files[0];
-            if (file) restoreBackupFile(file);
-          }
         });
 
         // Flush pending episode batches on hide + silent sync on return
@@ -5473,51 +5467,6 @@
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       }
-      async function restoreBackupFile(file) {
-        try {
-          const text = await file.text();
-          const data = JSON.parse(text);
-          if (!data || typeof data !== 'object' || !data.library || !Array.isArray(data.library.me)) {
-            showToast('ملف النسخة الاحتياطية غير صالح', 'err');
-            return;
-          }
-          if (data.user && state.cfg?.user && data.user !== state.cfg.user) {
-            showToast(`هذه النسخة تخص حساب ${userLabel(data.user)} وليست لحسابك الحالي`, 'err');
-            return;
-          }
-          state.library = {
-            user: data.library.user || state.cfg?.user || '',
-            partner: data.library.partner || partnerKey(),
-            server_date: data.library.server_date || state.library.server_date || '',
-            synced_at: data.library.synced_at || new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
-            backend_version: data.library.backend_version || state.library.backend_version || '',
-            me: Array.isArray(data.library.me) ? data.library.me : [],
-            partner_items: Array.isArray(data.library.partner_items) ? data.library.partner_items : [],
-            shared: Array.isArray(data.library.shared) ? data.library.shared : [],
-            partner_activity: Array.isArray(data.library.partner_activity) ? data.library.partner_activity : []
-          };
-          if (data.episode_reviews && typeof data.episode_reviews === 'object' && !Array.isArray(data.episode_reviews)) {
-            const safeReviews = {};
-            Object.keys(data.episode_reviews).forEach((rk) => {
-              if (rk === '__proto__' || rk === 'constructor' || rk === 'prototype') return;
-              const rv = data.episode_reviews[rk];
-              if (rv && typeof rv === 'object') safeReviews[rk] = rv;
-            });
-            localEpReviews = safeReviews;
-            saveLocalEpReviews();
-          }
-          detailsCache.clear();
-          saveDetailsCache();
-          recomputeSharedLocal();
-          saveCache();
-          renderCurrentView();
-          if ($('#backupBtn')) renderSettingsModal();
-          showToast('تمت استعادة النسخة محلياً (اضغط مزامنة للتحديث مع الخادم)', 'ok');
-        } catch (_) {
-          showToast('تعذّرت قراءة ملف النسخة الاحتياطية', 'err');
-        }
-      }
-
       async function registerSW() {
         if (!('serviceWorker' in navigator)) return;
         try {

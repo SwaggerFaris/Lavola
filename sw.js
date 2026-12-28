@@ -1,5 +1,5 @@
-/* Lavola Service Worker v1.2.1 */
-const CACHE_NAME = 'lavola-shell-v1.2.1';
+/* Lavola Service Worker v1.2.2 */
+const CACHE_NAME = 'lavola-shell-v1.2.2';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,7 @@ const SHELL_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .then((cache) => Promise.allSettled(SHELL_ASSETS.map((asset) => cache.add(asset))))
       .then(() => self.skipWaiting())
       .catch(() => self.skipWaiting())
   );
