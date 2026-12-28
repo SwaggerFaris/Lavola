@@ -2814,6 +2814,7 @@
         const totalWatchedEps = me.filter((x) => x.type === 'tv').reduce((s, x) => s + (x.watched_count || 0), 0);
 
         const statsHtml = `
+          <button type="button" class="btn-primary" id="pickTonightBtn" style="margin-bottom:12px;">🎲 وش نشوف الليلة؟</button>
           <div class="stats-grid">
             <div class="stat-card">
               <div class="stat-num">${watchingItems.length}</div>
@@ -2961,6 +2962,7 @@
         }
 
         const controls = `
+          <input type="search" id="libQuery" class="input" dir="auto" placeholder="ابحث في مكتبتك..." aria-label="ابحث في مكتبتك" style="margin-bottom:10px;" value="${esc(state.libQuery || '')}">
           <div class="segmented">
             <button type="button" class="seg-btn ${state.libFilterType === 'all' ? 'active' : ''}" data-lib-type="all">الكل</button>
             <button type="button" class="seg-btn ${state.libFilterType === 'tv' ? 'active' : ''}" data-lib-type="tv">مسلسلات</button>
@@ -4203,7 +4205,7 @@
                     <button type="button" class="btn-ghost" id="hardReloadBtn">↻ تحديث التطبيق ومسح الكاش</button>
                     ${state.settingsConfirmLogout
                       ? `<button type="button" class="btn-danger" id="logoutConfirmBtn">تأكيد تسجيل الخروج</button><button type="button" class="btn-ghost btn-cancel-inline" id="logoutCancelBtn">إلغاء</button>`
-                      : `<button type="button" class="btn-danger" id="logoutAskBtn">تغيير الحساب / خروج</button>`
+                      : `<button type="button" class="btn-ghost" id="backupBtn">حفظ نسخة احتياطية</button><button type="button" class="btn-danger" id="logoutAskBtn">تغيير الحساب / خروج</button>`
                     }
                   </div>
                 </div>
@@ -5031,6 +5033,39 @@
           flushAllPendingWatchBatches();
         });
       }
+
+      // ===== Extras: tonight picker, library search, backup =====
+      function pickTonight() {
+        const open = (x) => x && (x.list_status === 'planned' || x.list_status === 'watching');
+        const partner = new Map((state.library.partner_items || []).map((x) => [itemKey(x.type, x.tmdb_id), x]));
+        const mine = (state.library.me || []).filter((x) => open(x) && !(x.type === 'tv' && x.total_aired_episodes > 0 && x.watched_count >= x.total_aired_episodes) && !(x.type === 'movie' && (x.watched_count > 0 || x.days_until_next > 0)));
+        const together = mine.filter((x) => open(partner.get(itemKey(x.type, x.tmdb_id))));
+        let pool = together.length ? together : mine;
+        if (!pool.length) { showToast('أضف أعمالاً لقائمة الانتظار أولاً'); return; }
+        if (pool.length > 1) pool = pool.filter((x) => itemKey(x.type, x.tmdb_id) !== state.lastPick);
+        const it = pool[Math.floor(Math.random() * pool.length)];
+        state.lastPick = itemKey(it.type, it.tmdb_id);
+        showToast(together.length ? 'اختيار من قائمتكم المشتركة 🍿' : 'اختيار من قائمتك 🍿', 'ok');
+        openDetail(it.tmdb_id, it.type);
+      }
+      function filterLibrary() {
+        const q = (state.libQuery || '').trim().toLowerCase();
+        $$('#viewContainer .grid-card').forEach((c) => c.classList.toggle('hidden', !($('.grid-title', c)?.textContent || '').toLowerCase().includes(q)));
+      }
+      function downloadBackup() {
+        const data = { exported_at: new Date().toISOString(), user: state.cfg?.user, library: state.library, episode_reviews: localEpReviews };
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+        a.download = `lavola-backup-${data.exported_at.slice(0, 10)}.json`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      }
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#pickTonightBtn')) pickTonight();
+        if (e.target.closest('#backupBtn')) downloadBackup();
+      });
+      document.addEventListener('input', (e) => { if (e.target.id === 'libQuery') { state.libQuery = e.target.value; filterLibrary(); } });
+      new MutationObserver(filterLibrary).observe(document.getElementById('viewContainer'), { childList: true });
 
       async function registerSW() {
         if (!('serviceWorker' in navigator)) return;
