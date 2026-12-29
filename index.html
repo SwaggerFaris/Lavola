@@ -3437,6 +3437,7 @@
         if (!it) return;
         const fallbackUnit = firstPositiveNum(d.runtime, it.episode_runtime, it.avg_runtime, it.runtime);
         let watchedCount = 0;
+        let watchedFutureCount = 0;
         let watchedMinutes = 0;
         let totalAired = 0;
         let nextEp = null;
@@ -3460,6 +3461,8 @@
                   runtime: epRt
                 };
               }
+            } else if (ep.air_date && ep.watched_by_me) {
+              watchedFutureCount += 1;
             } else if (ep.air_date && !ep.watched_by_me) {
               if (!nextFutureEp || ep.air_date < nextFutureEp.air_date) {
                 nextFutureEp = {
@@ -3483,6 +3486,7 @@
         }
         const patch = {
           watched_count: watchedCount,
+          watched_future_count: watchedFutureCount,
           watched_minutes: watchedMinutes,
           total_aired_episodes: totalAired || it.total_aired_episodes || 0,
           remaining_count: Math.max(0, (totalAired || 0) - watchedCount),
@@ -3770,6 +3774,7 @@
               total_aired_episodes: meIt.total_aired_episodes,
               me_status: meIt.list_status,
               me_watched: meIt.watched_count,
+              me_watched_future: meIt.watched_future_count !== undefined ? meIt.watched_future_count : (prev ? (prev.me_watched_future || 0) : 0),
               me_remaining: meIt.remaining_count !== undefined ? meIt.remaining_count : (prev ? prev.me_remaining : undefined),
               me_watched_minutes: meIt.watched_minutes !== undefined ? meIt.watched_minutes : (prev ? prev.me_watched_minutes : undefined),
               me_watched_duration: meIt.watched_duration !== undefined ? meIt.watched_duration : (prev ? prev.me_watched_duration : undefined),
@@ -3780,6 +3785,7 @@
               me_next: meIt.next_episode ? (`S${pad2(meIt.next_episode.season)}E${pad2(meIt.next_episode.episode)}`) : '',
               partner_status: pIt.list_status,
               partner_watched: pIt.watched_count,
+              partner_watched_future: pIt.watched_future_count !== undefined ? pIt.watched_future_count : (prev ? (prev.partner_watched_future || 0) : 0),
               partner_remaining: pIt.remaining_count !== undefined ? pIt.remaining_count : (prev ? prev.partner_remaining : undefined),
               partner_watched_minutes: pIt.watched_minutes !== undefined ? pIt.watched_minutes : (prev ? prev.partner_watched_minutes : undefined),
               partner_watched_duration: pIt.watched_duration !== undefined ? pIt.watched_duration : (prev ? prev.partner_watched_duration : undefined),
@@ -4403,7 +4409,7 @@
                         <div class="countdown-unit">${esc(cd.sub)}</div>
                       </div>
                       ${canQuickWatch ? `
-                        <button type="button" class="upcoming-watch-btn" data-watch-upcoming="${it.tmdb_id}" data-type="${it.type}" data-season="${nfe ? nfe.season : 0}" data-episode="${nfe ? nfe.episode : 0}" ${busy ? 'disabled' : ''}>${busy ? '...' : '✓ شاهدتها'}</button>
+                        <button type="button" class="upcoming-watch-btn" data-watch-upcoming="${it.tmdb_id}" data-type="${it.type}" data-season="${nfe ? nfe.season : 0}" data-episode="${nfe ? nfe.episode : 0}" ${busy ? 'disabled' : ''}>${busy ? '...' : '+ سجّل المشاهدة'}</button>
                       ` : ''}
                     </div>
                   </div>
@@ -4809,16 +4815,20 @@
             <div class="card-list">
               ${list.map((s) => {
                 const total = Math.max(1, s.total_aired_episodes || 1);
+                const meFuture = s.me_watched_future || 0;
+                const pFuture = s.partner_watched_future || 0;
+                const meTotalW = (s.me_watched || 0) + meFuture;
+                const pTotalW = (s.partner_watched || 0) + pFuture;
                 const mePct = Math.min(100, Math.round(((s.me_watched || 0) / total) * 100));
                 const pPct = Math.min(100, Math.round(((s.partner_watched || 0) / total) * 100));
-                const diff = (s.me_watched || 0) - (s.partner_watched || 0);
+                const diff = meTotalW - pTotalW;
                 const lead = leadText(diff, pCode, s.type, s.me_watched, s.partner_watched);
                 const meLbl = s.type === 'movie'
                   ? (s.me_watched ? 'شاهدته' : STATUS_SHORT[s.me_status])
-                  : (s.me_next || `${s.me_watched}/${s.total_aired_episodes}`);
+                  : (s.me_next ? `${s.me_next}${meFuture > 0 ? ` (+${meFuture})` : ''}` : `${meTotalW}/${s.total_aired_episodes}`);
                 const pLbl = s.type === 'movie'
                   ? (s.partner_watched ? 'مشاهد' : STATUS_SHORT[s.partner_status])
-                  : (s.partner_next || `${s.partner_watched}/${s.total_aired_episodes}`);
+                  : (s.partner_next ? `${s.partner_next}${pFuture > 0 ? ` (+${pFuture})` : ''}` : `${pTotalW}/${s.total_aired_episodes}`);
                 return `
                   <div class="glass-card" style="cursor:pointer;" role="button" tabindex="0" data-open-detail="${s.tmdb_id}" data-type="${s.type}">
                     <div class="upnext-row" style="align-items:flex-start;">
