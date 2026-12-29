@@ -20,6 +20,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- SortableJS for Top Rank drag-and-drop (with graceful arrow fallback offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js" defer></script>
 
   <style>
     /* =====================================================================
@@ -2247,6 +2249,412 @@
       flex-direction: column;
       gap: 9px;
     }
+
+    /* =====================================================================
+       v1.4.0 Additions: IMDb Badges, Compact Partner Activity,
+       Upcoming Quick-Watch & Top Rank ("الأفضل عندي ★")
+       ===================================================================== */
+    .ratings-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      vertical-align: middle;
+    }
+
+    .imdb-badge,
+    .tmdb-badge,
+    .our-rate-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 6px;
+      font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      font-size: 10.5px;
+      line-height: 1;
+      white-space: nowrap;
+      text-decoration: none;
+      box-sizing: border-box;
+      vertical-align: middle;
+    }
+
+    .imdb-badge {
+      background: #f5c518;
+      color: #000000;
+      font-weight: 800;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    a.imdb-badge:active {
+      transform: scale(0.96);
+    }
+
+    .tmdb-badge {
+      background: rgba(1, 180, 228, 0.16);
+      color: #7DD3FC;
+      font-weight: 700;
+      border: 1px solid rgba(1, 180, 228, 0.36);
+    }
+
+    .our-rate-badge {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+    }
+
+    .poster-ratings-bar {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .poster-ratings-bar .imdb-badge,
+    .poster-ratings-bar .tmdb-badge,
+    .poster-ratings-bar .our-rate-badge {
+      height: 20px;
+      padding: 0 6px;
+      font-size: 10px;
+      backdrop-filter: blur(8px);
+    }
+
+    .poster-ratings-bar .our-rate-badge {
+      background: rgba(12, 6, 20, 0.80);
+      border-color: rgba(246, 173, 85, 0.38);
+      color: #FDE68A;
+    }
+
+    .partner-compact-wrap {
+      margin-bottom: 14px;
+    }
+
+    .partner-compact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .partner-compact-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .partner-compact-row:active {
+      transform: scale(0.985);
+      border-color: var(--border-strong);
+    }
+
+    .partner-compact-poster {
+      width: 34px;
+      height: 50px;
+      border-radius: 7px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .partner-compact-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .partner-compact-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .partner-compact-title {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .partner-compact-meta {
+      font-size: 11px;
+      color: var(--text-sec);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .partner-compact-time {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .upcoming-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .upcoming-watch-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      background: var(--ok-soft);
+      color: #6EE7B7;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .upcoming-watch-btn:active {
+      transform: scale(0.95);
+    }
+
+    .upcoming-watch-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .check-btn.future-ep-btn {
+      border-style: dashed;
+      border-color: var(--border-strong);
+      opacity: 0.85;
+    }
+
+    .check-btn.future-ep-btn.done {
+      border-style: solid;
+      opacity: 1;
+    }
+
+    .chip.top-chip {
+      border-color: rgba(245, 197, 24, 0.36);
+      color: #FDE68A;
+    }
+
+    .chip.top-chip.active {
+      background: linear-gradient(135deg, rgba(245, 197, 24, 0.28), var(--accent-soft));
+      border-color: rgba(245, 197, 24, 0.72);
+      color: #FEF08A;
+    }
+
+    .top-rank-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 4px 0 10px;
+      flex-wrap: wrap;
+    }
+
+    .top-rank-hint {
+      font-size: 11.5px;
+      color: var(--text-sec);
+    }
+
+    .top-rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .top-rank-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 15px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .top-rank-card.sortable-ghost {
+      opacity: 0.45;
+      border-style: dashed;
+      border-color: #f5c518;
+    }
+
+    .top-rank-card.sortable-chosen {
+      border-color: rgba(245, 197, 24, 0.7);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .top-rank-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .top-rank-num.podium {
+      background: linear-gradient(135deg, rgba(245, 197, 24, 0.28), rgba(194, 37, 92, 0.22));
+      border-color: rgba(245, 197, 24, 0.55);
+      color: #FDE047;
+    }
+
+    .drag-handle {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+      width: 28px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+      color: var(--text);
+      background: var(--surface-soft);
+    }
+
+    .top-rank-poster {
+      width: 40px;
+      height: 58px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .top-rank-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .top-rank-info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .top-rank-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .top-rank-move-btn,
+    .top-rank-remove-btn {
+      width: 26px;
+      height: 22px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-sec);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .top-rank-remove-btn {
+      color: #FDA4AF;
+      border-color: rgba(244, 63, 94, 0.28);
+      background: rgba(244, 63, 94, 0.1);
+    }
+
+    .top-rank-move-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .top-add-picker {
+      margin-bottom: 12px;
+      padding: 10px;
+      border-radius: 15px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+    }
+
+    .top-add-picker-list {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .top-add-picker-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .rank-toggle-btn.is-ranked {
+      border-color: rgba(245, 197, 24, 0.55);
+      background: rgba(245, 197, 24, 0.16);
+      color: #FDE047;
+    }
+
+    .detail-seed-overview {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text-sec);
+      margin-bottom: 10px;
+    }
+
+    .search-ratings-row {
+      margin-top: 4px;
+      margin-bottom: 3px;
+    }
   </style>
 </head>
 <body>
@@ -2384,7 +2792,7 @@
       const STORE_CACHE = 'lavola_cache_v1';
       const STORE_DETAILS_CACHE = 'lavola_details_cache_v1';
       const STORE_EP_REVIEWS = 'lavola_ep_reviews_v1';
-      const APP_VERSION = '1.3.1';
+      const APP_VERSION = '1.4.0';
       const DETAILS_CACHE_MAX = 20;
       const SEARCH_CACHE_MAX = 40;
       const WATCH_BATCH_DEBOUNCE_MS = 450;
@@ -2437,6 +2845,8 @@
         libFilterStatus: 'all',
         libSort: 'recent',
         libQuery: '',
+        topPickerOpen: false,
+        topPickerQuery: '',
         sharedSubTab: 'shared',
         partnerFilterStatus: 'all',
         reviewsFilter: 'all',
@@ -2831,6 +3241,193 @@
         return { avg: Math.round((sum / count) * 10) / 10, count };
       }
 
+      let topRankSortable = null;
+
+      function normalizeExtRating(val) {
+        if (val === '' || val === null || typeof val === 'undefined') return null;
+        const n = Number(val);
+        if (!Number.isFinite(n) || n <= 0 || n > 10) return null;
+        return Math.round(n * 10) / 10;
+      }
+
+      function externalRatingBadgeHtml(item, opts = {}) {
+        if (!item) return '';
+        const imdb = normalizeExtRating(item.imdb_rating);
+        const tmdb = normalizeExtRating(item.tmdb_rating);
+        const imdbId = String(item.imdb_id || '').trim();
+        if (imdb !== null) {
+          const text = `IMDb ★ ${imdb.toFixed(1)}`;
+          if (opts.link && /^tt\d+$/i.test(imdbId)) {
+            return `<a class="imdb-badge ltr" href="https://www.imdb.com/title/${esc(imdbId)}/" target="_blank" rel="noopener noreferrer" aria-label="IMDb ${imdb.toFixed(1)}">${text}</a>`;
+          }
+          return `<span class="imdb-badge ltr">${text}</span>`;
+        }
+        if (tmdb !== null) {
+          return `<span class="tmdb-badge ltr">TMDB ★ ${tmdb.toFixed(1)}</span>`;
+        }
+        return '';
+      }
+
+      function ratingsPairHtml(item, myRating, opts = {}) {
+        const ext = externalRatingBadgeHtml(item, opts);
+        const rNum = normalizeExtRating(myRating);
+        const mine = rNum !== null ? `<span class="our-rate-badge ltr">★ ${esc(rNum % 1 === 0 ? rNum.toFixed(0) : rNum.toFixed(1))}</span>` : '';
+        if (!ext && !mine) return '';
+        return `<span class="ratings-pair">${ext}${mine}</span>`;
+      }
+
+      function formatCompactActivityDate(iso) {
+        if (!iso) return '';
+        const rel = formatFeedTime(iso);
+        if (rel) return rel;
+        return String(iso).slice(0, 10);
+      }
+
+      function findSeedItem(tmdbId, type) {
+        const idNum = Number(tmdbId);
+        const k = itemKey(type, idNum);
+        const fromMe = (state.library.me || []).find((x) => itemKey(x.type, x.tmdb_id) === k);
+        if (fromMe) return fromMe;
+        const fromP = (state.library.partner_items || []).find((x) => itemKey(x.type, x.tmdb_id) === k);
+        if (fromP) return fromP;
+        const fromSh = (state.library.shared || []).find((x) => itemKey(x.type, x.tmdb_id) === k);
+        if (fromSh) return fromSh;
+        const fromSrch = (state.searchResults || []).find((x) => itemKey(x.type, x.tmdb_id) === k);
+        if (fromSrch) return fromSrch;
+        const fromAct = (state.library.partner_activity || []).find((x) => itemKey(x.type, x.tmdb_id) === k);
+        if (fromAct) return fromAct;
+        return null;
+      }
+
+      function getTopRankedItems() {
+        return (state.library.me || [])
+          .filter((x) => Number(x.top_rank) >= 1)
+          .sort((a, b) => Number(a.top_rank) - Number(b.top_rank));
+      }
+
+      function destroyTopRankSortable() {
+        if (topRankSortable && typeof topRankSortable.destroy === 'function') {
+          try { topRankSortable.destroy(); } catch (_) {}
+        }
+        topRankSortable = null;
+      }
+
+      function persistTopRankOrder(orderedItems, prevMap, clearUnlisted = true) {
+        const payloadList = orderedItems.map((it, idx) => ({
+          tmdb_id: Number(it.tmdb_id),
+          type: it.type,
+          top_rank: idx + 1
+        }));
+        const newRankMap = new Map(payloadList.map((p) => [itemKey(p.type, p.tmdb_id), p.top_rank]));
+
+        // Apply immediately in local state
+        (state.library.me || []).forEach((it) => {
+          const mk = itemKey(it.type, it.tmdb_id);
+          if (newRankMap.has(mk)) it.top_rank = newRankMap.get(mk);
+          else if (clearUnlisted) it.top_rank = null;
+        });
+        saveCache();
+        if (state.tab === 'library' && state.libFilterStatus === 'top') {
+          // Update rank badges in-place for zero flicker
+          $$('#topRankList .top-rank-card').forEach((card, i) => {
+            const num = card.querySelector('.top-rank-num');
+            if (num) {
+              num.textContent = String(i + 1);
+              num.classList.toggle('podium', i < 3);
+            }
+            const up = card.querySelector('[data-rank-move="up"]');
+            const dn = card.querySelector('[data-rank-move="down"]');
+            if (up) up.disabled = i === 0;
+            if (dn) dn.disabled = i === orderedItems.length - 1;
+          });
+        }
+        if (state.detail && state.detail.me && state.detail.me.in_library) {
+          const dk = itemKey(state.detail.type, state.detail.tmdb_id);
+          state.detail.me.top_rank = newRankMap.has(dk) ? newRankMap.get(dk) : (clearUnlisted ? null : state.detail.me.top_rank);
+          putDetailsCache(dk, state.detail);
+        }
+
+        enqueueItemMutation('__rankings__', async () => {
+          const res = await apiCall('save_rankings', {
+            rankings: payloadList,
+            clear_unlisted: clearUnlisted
+          });
+          showToast('تم حفظ ترتيب الأفضل ✓', 'ok');
+          return res;
+        }, {
+          onError: (err) => {
+            if (prevMap) {
+              (state.library.me || []).forEach((it) => {
+                const mk = itemKey(it.type, it.tmdb_id);
+                if (prevMap.has(mk)) it.top_rank = prevMap.get(mk);
+              });
+              saveCache();
+            }
+            showToast(err.message || 'تعذّر حفظ الترتيب', 'err');
+            renderCurrentView();
+          }
+        });
+      }
+
+      function snapshotTopRanks() {
+        return new Map((state.library.me || []).map((x) => [itemKey(x.type, x.tmdb_id), x.top_rank ?? null]));
+      }
+
+      function toggleItemTopRank(tmdbId, type) {
+        const it = inMyLibrary(Number(tmdbId), type);
+        if (!it) return;
+        const prevMap = snapshotTopRanks();
+        const ranked = getTopRankedItems();
+        const k = itemKey(type, Number(tmdbId));
+        const exists = ranked.some((x) => itemKey(x.type, x.tmdb_id) === k);
+        let nextOrder;
+        if (exists) {
+          nextOrder = ranked.filter((x) => itemKey(x.type, x.tmdb_id) !== k);
+          showToast('تمت الإزالة من الأفضل عندي', 'info');
+        } else {
+          nextOrder = ranked.concat([it]);
+          showToast('تمت الإضافة لقائمة الأفضل ★', 'ok');
+        }
+        haptic();
+        persistTopRankOrder(nextOrder, prevMap, true);
+        if (state.detail && isCurrentDetail(k)) {
+          renderDetailModal();
+        }
+        renderCurrentView();
+      }
+
+      function initTopRankSortable() {
+        destroyTopRankSortable();
+        const el = $('#topRankList');
+        if (!el || typeof Sortable === 'undefined') return;
+        topRankSortable = new Sortable(el, {
+          handle: '.drag-handle',
+          animation: 180,
+          ghostClass: 'sortable-ghost',
+          chosenClass: 'sortable-chosen',
+          forceFallback: false,
+          onEnd: () => {
+            const q = (state.libQuery || '').trim();
+            // Do not scramble hidden items if filtered
+            if (q || state.libFilterType !== 'all') {
+              renderCurrentView();
+              showToast('ألغِ البحث/الفلتر لإعادة الترتيب بالسحب', 'info');
+              return;
+            }
+            const prevMap = snapshotTopRanks();
+            const ordered = [];
+            $$('#topRankList .top-rank-card').forEach((card) => {
+              const id = Number(card.dataset.rankId);
+              const type = card.dataset.rankType;
+              const item = inMyLibrary(id, type);
+              if (item) ordered.push(item);
+            });
+            haptic();
+            persistTopRankOrder(ordered, prevMap, true);
+          }
+        });
+      }
+
       function recomputeLocalTvProgressFromDetail(d) {
         if (!d || d.type !== 'tv' || !Array.isArray(d.seasons)) return;
         const it = inMyLibrary(d.tmdb_id, 'tv');
@@ -2840,13 +3437,15 @@
         let watchedMinutes = 0;
         let totalAired = 0;
         let nextEp = null;
+        let nextFutureEp = null;
+        const todayRef = String(d.server_date || state.library.server_date || new Date().toISOString().slice(0, 10)).slice(0, 10);
         const sortedSeasons = d.seasons.slice().sort((a, b) => a.season - b.season);
         sortedSeasons.forEach((s) => {
           if (s.season === 0) return;
           (s.episodes || []).forEach((ep) => {
+            const epRt = Number(ep.runtime) > 0 ? Number(ep.runtime) : fallbackUnit;
             if (ep.is_aired) {
               totalAired += 1;
-              const epRt = Number(ep.runtime) > 0 ? Number(ep.runtime) : fallbackUnit;
               if (ep.watched_by_me) {
                 watchedCount += 1;
                 if (epRt > 0) watchedMinutes += epRt;
@@ -2858,15 +3457,36 @@
                   runtime: epRt
                 };
               }
+            } else if (ep.air_date && !ep.watched_by_me) {
+              if (!nextFutureEp || ep.air_date < nextFutureEp.air_date) {
+                nextFutureEp = {
+                  season: ep.season,
+                  episode: ep.episode,
+                  name: ep.name || ('Episode ' + ep.episode),
+                  air_date: ep.air_date,
+                  runtime: epRt
+                };
+              }
             }
           });
         });
+        let nextDays = null;
+        if (nextFutureEp && nextFutureEp.air_date) {
+          const t0 = Date.parse(todayRef + 'T00:00:00Z');
+          const t1 = Date.parse(nextFutureEp.air_date + 'T00:00:00Z');
+          if (!Number.isNaN(t0) && !Number.isNaN(t1)) {
+            nextDays = Math.round((t1 - t0) / 86400000);
+          }
+        }
         const patch = {
           watched_count: watchedCount,
           watched_minutes: watchedMinutes,
           total_aired_episodes: totalAired || it.total_aired_episodes || 0,
           remaining_count: Math.max(0, (totalAired || 0) - watchedCount),
-          next_episode: nextEp
+          next_episode: nextEp,
+          next_future_episode: nextFutureEp,
+          next_air_date: nextFutureEp ? nextFutureEp.air_date : '',
+          days_until_next: nextDays
         };
         patchLocalLibraryFields(d.tmdb_id, 'tv', patch);
       }
@@ -3485,10 +4105,12 @@
         const savedPartnerChipsScroll = $('#partnerStatusChips', container)?.scrollLeft || 0;
         const savedReviewsChipsScroll = $('#reviewsFilterChips', container)?.scrollLeft || 0;
 
+        destroyTopRankSortable();
         if (state.tab === 'home') container.innerHTML = renderHome();
         else if (state.tab === 'library') {
           container.innerHTML = renderLibrary();
           filterLibrary();
+          if (state.libFilterStatus === 'top') initTopRankSortable();
           const libChips = $('#libStatusChips', container);
           if (libChips && savedLibChipsScroll) libChips.scrollLeft = savedLibChipsScroll;
         } else if (state.tab === 'shared') {
@@ -3651,7 +4273,6 @@
         const totalWatchedEps = me.filter((x) => x.type === 'tv').reduce((s, x) => s + (x.watched_count || 0), 0);
 
         const statsHtml = `
-          ${partnerActivityHtml()}
           <div class="stats-grid" style="margin-bottom:10px;">
             <div class="stat-card">
               <div class="stat-num">${watchingItems.length}</div>
@@ -3732,21 +4353,33 @@
           <div class="card-list">
             ${upcoming.slice(0, 8).map((it) => {
               const cd = countdownParts(it.days_until_next, it.type);
-              const kindTxt = it.type === 'movie' ? 'إصدار فيلم' : 'حلقة / موسم قادم';
+              const nfe = it.next_future_episode || null;
+              const k = itemKey(it.type, it.tmdb_id);
+              const busy = state.busyKeys.has(k);
+              const kindTxt = it.type === 'movie'
+                ? 'إصدار فيلم'
+                : (nfe ? `S${pad2(nfe.season)} · E${pad2(nfe.episode)}${nfe.name ? ' — ' + nfe.name : ''}` : 'حلقة / موسم قادم');
+              const canQuickWatch = it.type === 'movie' || Boolean(nfe && nfe.season >= 1 && nfe.episode >= 1);
               return `
-                <div class="glass-card" style="cursor:pointer;" role="button" tabindex="0" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
+                <div class="glass-card">
                   <div class="upnext-row">
-                    <div class="poster-sm">${posterHtml(it.poster_w154, it.title)}</div>
-                    <div class="upnext-info">
+                    <div class="poster-sm" role="button" tabindex="0" data-open-detail="${it.tmdb_id}" data-type="${it.type}">${posterHtml(it.poster_w154, it.title)}</div>
+                    <div class="upnext-info" role="button" tabindex="0" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
                       <div class="media-title" dir="auto">${esc(it.title)}</div>
                       <div class="upnext-meta">
                         <span>${it.type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
+                        ${externalRatingBadgeHtml(it)}
                       </div>
-                      <div class="ep-name">${esc(kindTxt)}${it.next_air_date ? ` · <span class="ltr">${esc(it.next_air_date)}</span>` : ''}</div>
+                      <div class="ep-name" dir="auto">${esc(kindTxt)}${it.next_air_date ? ` · <span class="ltr">${esc(it.next_air_date)}</span>` : ''}</div>
                     </div>
-                    <div class="countdown-box ${cd.soon ? 'soon' : ''}">
-                      <div class="countdown-num ${cd.word ? 'word' : ''}">${esc(cd.big)}</div>
-                      <div class="countdown-unit">${esc(cd.sub)}</div>
+                    <div class="upcoming-actions">
+                      <div class="countdown-box ${cd.soon ? 'soon' : ''}">
+                        <div class="countdown-num ${cd.word ? 'word' : ''}">${esc(cd.big)}</div>
+                        <div class="countdown-unit">${esc(cd.sub)}</div>
+                      </div>
+                      ${canQuickWatch ? `
+                        <button type="button" class="upcoming-watch-btn" data-watch-upcoming="${it.tmdb_id}" data-type="${it.type}" data-season="${nfe ? nfe.season : 0}" data-episode="${nfe ? nfe.episode : 0}" ${busy ? 'disabled' : ''}>${busy ? '...' : '✓ شاهدتها'}</button>
+                      ` : ''}
                     </div>
                   </div>
                 </div>
@@ -3783,20 +4416,27 @@
       }
 
       function renderLibrary() {
+        const isTopMode = state.libFilterStatus === 'top';
         let items = (state.library.me || []).slice();
         if (state.libFilterType !== 'all') items = items.filter((x) => x.type === state.libFilterType);
-        if (state.libFilterStatus !== 'all') items = items.filter((x) => x.list_status === state.libFilterStatus);
-
-        if (state.libSort === 'title') {
-          items.sort((a, b) => a.title.localeCompare(b.title));
-        } else if (state.libSort === 'rating') {
-          items.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
-        } else if (state.libSort === 'remaining') {
-          items.sort((a, b) => (b.remaining_count || 0) - (a.remaining_count || 0));
+        if (isTopMode) {
+          items = items.filter((x) => Number(x.top_rank) >= 1).sort((a, b) => Number(a.top_rank) - Number(b.top_rank));
         } else {
-          items.sort((a, b) => (a.updated_at < b.updated_at ? 1 : (a.updated_at > b.updated_at ? -1 : 0)));
+          if (state.libFilterStatus !== 'all') items = items.filter((x) => x.list_status === state.libFilterStatus);
+          if (state.libSort === 'title') {
+            items.sort((a, b) => a.title.localeCompare(b.title));
+          } else if (state.libSort === 'rating') {
+            items.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+          } else if (state.libSort === 'imdb') {
+            items.sort((a, b) => (Number(b.imdb_rating) || Number(b.tmdb_rating) || 0) - (Number(a.imdb_rating) || Number(a.tmdb_rating) || 0));
+          } else if (state.libSort === 'remaining') {
+            items.sort((a, b) => (b.remaining_count || 0) - (a.remaining_count || 0));
+          } else {
+            items.sort((a, b) => (a.updated_at < b.updated_at ? 1 : (a.updated_at > b.updated_at ? -1 : 0)));
+          }
         }
 
+        const topCount = getTopRankedItems().length;
         const controls = `
           <input type="search" id="libQuery" class="input" dir="auto" placeholder="ابحث في مكتبتك..." aria-label="ابحث في مكتبتك" style="margin-bottom:10px;" value="${esc(state.libQuery || '')}">
           <div class="segmented">
@@ -3806,18 +4446,107 @@
           </div>
           <div class="chips-row" id="libStatusChips">
             <button type="button" class="chip ${state.libFilterStatus === 'all' ? 'active' : ''}" data-lib-status="all">الكل</button>
+            <button type="button" class="chip top-chip ${isTopMode ? 'active' : ''}" data-lib-status="top">الأفضل عندي ★${topCount > 0 ? ` (${topCount})` : ''}</button>
             <button type="button" class="chip ${state.libFilterStatus === 'watching' ? 'active' : ''}" data-lib-status="watching">أتابعه</button>
             <button type="button" class="chip ${state.libFilterStatus === 'planned' ? 'active' : ''}" data-lib-status="planned">في الانتظار</button>
             <button type="button" class="chip ${state.libFilterStatus === 'completed' ? 'active' : ''}" data-lib-status="completed">مكتمل</button>
             <button type="button" class="chip ${state.libFilterStatus === 'dropped' ? 'active' : ''}" data-lib-status="dropped">متوقف</button>
+            ${!isTopMode ? `
             <select class="sort-select" id="libSortSelect" aria-label="ترتيب">
               <option value="recent" ${state.libSort === 'recent' ? 'selected' : ''}>الأحدث</option>
               <option value="title" ${state.libSort === 'title' ? 'selected' : ''}>الأبجدي</option>
-              <option value="rating" ${state.libSort === 'rating' ? 'selected' : ''}>التقييم</option>
+              <option value="rating" ${state.libSort === 'rating' ? 'selected' : ''}>تقييمنا</option>
+              <option value="imdb" ${state.libSort === 'imdb' ? 'selected' : ''}>IMDb</option>
               <option value="remaining" ${state.libSort === 'remaining' ? 'selected' : ''}>المتبقي</option>
-            </select>
+            </select>` : ''}
           </div>
         `;
+
+        if (isTopMode) {
+          const canDrag = state.libFilterType === 'all' && !(state.libQuery || '').trim();
+          const pq = (state.topPickerQuery || '').trim().toLowerCase();
+          const unranked = (state.library.me || [])
+            .filter((x) => !(Number(x.top_rank) >= 1))
+            .filter((x) => !pq || String(x.title || '').toLowerCase().includes(pq))
+            .sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+
+          const pickerHtml = state.topPickerOpen ? `
+            <div class="top-add-picker">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                <strong style="font-size:13px;">اختر عملاً لإضافته إلى الأفضل</strong>
+                <button type="button" class="btn-ghost" id="closeTopPickerBtn" style="padding:4px 10px;font-size:11.5px;">إغلاق</button>
+              </div>
+              <input type="search" id="topPickerSearch" class="input" dir="auto" placeholder="ابحث داخل مكتبتك..." value="${esc(state.topPickerQuery || '')}">
+              <div class="top-add-picker-list">
+                ${unranked.length === 0
+                  ? `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:10px;">لا توجد أعمال متاحة للإضافة</div>`
+                  : unranked.slice(0, 25).map((u) => `
+                    <div class="top-add-picker-item">
+                      <div style="min-width:0;flex:1;">
+                        <div style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" dir="auto">${esc(u.title)}</div>
+                        <div style="font-size:11px;color:var(--text-muted);">${u.type === 'movie' ? 'فيلم' : 'مسلسل'}${u.rating ? ` · ★ ${esc(u.rating)}` : ''}</div>
+                      </div>
+                      <button type="button" class="add-pill" style="padding:5px 10px;font-size:11.5px;" data-toggle-top-rank="${u.tmdb_id}" data-type="${u.type}">+ أضف</button>
+                    </div>
+                  `).join('')}
+              </div>
+            </div>
+          ` : '';
+
+          const toolbar = `
+            <div class="top-rank-toolbar">
+              <span class="top-rank-hint">${canDrag ? 'اسحب من المقبض ⋮⋮ أو استخدم الأسهم لإعادة الترتيب' : 'أزل الفلتر/البحث لإعادة الترتيب بالسحب'}</span>
+              <button type="button" class="btn-ghost" id="toggleTopPickerBtn" style="padding:6px 12px;font-size:12px;">${state.topPickerOpen ? 'إخفاء القائمة' : '+ أضف للقائمة'}</button>
+            </div>
+            ${pickerHtml}
+          `;
+
+          if (items.length === 0) {
+            return `${controls}${toolbar}
+              <div class="empty-state">
+                <div class="em-icon">★</div>
+                <h3>قائمة «الأفضل عندي» فارغة</h3>
+                <p>أضف مسلسلاتك وأفلامك المفضلة ثم رتّبها بالسحب والإفلات.</p>
+                <button type="button" class="btn-primary" style="max-width:220px;" id="openTopPickerEmptyBtn">+ أضف أول عمل</button>
+              </div>
+            `;
+          }
+
+          return `${controls}${toolbar}
+            <div class="top-rank-list" id="topRankList">
+              ${items.map((it, idx) => `
+                <div class="top-rank-card" data-rank-id="${it.tmdb_id}" data-rank-type="${it.type}">
+                  <button type="button" class="drag-handle" aria-label="سحب لإعادة الترتيب" ${canDrag ? '' : 'disabled style="opacity:.25;"'}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                      <circle cx="5" cy="3.5" r="1.4"/><circle cx="11" cy="3.5" r="1.4"/>
+                      <circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/>
+                      <circle cx="5" cy="12.5" r="1.4"/><circle cx="11" cy="12.5" r="1.4"/>
+                    </svg>
+                  </button>
+                  <div class="top-rank-num ${idx < 3 ? 'podium' : ''}">${idx + 1}</div>
+                  <div class="top-rank-poster" role="button" tabindex="0" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
+                    ${posterHtml(it.poster_w154, it.title)}
+                  </div>
+                  <div class="top-rank-info" role="button" tabindex="0" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
+                    <div class="media-title" dir="auto">${esc(it.title)}</div>
+                    <div class="upnext-meta" style="margin-bottom:4px;">
+                      <span>${it.type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
+                      ${it.release_date ? `<span class="ltr">${esc(String(it.release_date).slice(0, 4))}</span>` : ''}
+                    </div>
+                    ${ratingsPairHtml(it, it.rating)}
+                  </div>
+                  <div class="top-rank-actions">
+                    ${canDrag ? `
+                      <button type="button" class="top-rank-move-btn" data-rank-move="up" data-rank-id="${it.tmdb_id}" data-rank-type="${it.type}" ${idx === 0 ? 'disabled' : ''} aria-label="تحريك للأعلى">↑</button>
+                      <button type="button" class="top-rank-move-btn" data-rank-move="down" data-rank-id="${it.tmdb_id}" data-rank-type="${it.type}" ${idx === items.length - 1 ? 'disabled' : ''} aria-label="تحريك للأسفل">↓</button>
+                    ` : ''}
+                    <button type="button" class="top-rank-remove-btn" data-toggle-top-rank="${it.tmdb_id}" data-type="${it.type}" aria-label="إزالة من الأفضل">×</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
 
         if (items.length === 0) {
           return `${controls}
@@ -3839,12 +4568,14 @@
               const footText = it.type === 'movie'
                 ? (it.list_status === 'completed' ? 'تمت المشاهدة' : (it.days_until_next !== null && typeof it.days_until_next !== 'undefined' && it.days_until_next >= 0 ? countdownInlineLabel(it.days_until_next, 'movie') : STATUS_SHORT[it.list_status]))
                 : `${it.watched_count}/${it.total_aired_episodes}`;
+              const extBadge = externalRatingBadgeHtml(it);
+              const myRateBadge = it.rating ? `<span class="our-rate-badge ltr">★ ${esc(it.rating)}</span>` : '';
               return `
                 <div class="grid-card" role="button" tabindex="0" data-open-detail="${it.tmdb_id}" data-type="${it.type}">
                   <div class="grid-poster">
                     ${posterHtml(it.poster_w342 || it.poster_w154, it.title)}
                     <span class="badge-top-right">${it.type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
-                    ${it.rating ? `<span class="badge-top-left ltr">★ ${esc(it.rating)}</span>` : ''}
+                    ${(extBadge || myRateBadge) ? `<div class="poster-ratings-bar">${extBadge}${myRateBadge}</div>` : ''}
                     <div class="grid-overlay-meta">
                       <div class="grid-title" dir="auto">${esc(it.title)}</div>
                     </div>
@@ -4037,8 +4768,9 @@
 
         if (state.sharedSubTab === 'shared') {
           const list = state.library.shared || [];
+          const actCompact = partnerActivityHtml();
           if (list.length === 0) {
-            return `${tabs}
+            return `${tabs}${actCompact}
               <div class="empty-state">
                 <div class="em-icon">💜</div>
                 <h3>لا توجد أعمال مشتركة بعد</h3>
@@ -4048,7 +4780,7 @@
             `;
           }
 
-          return `${tabs}
+          return `${tabs}${actCompact}
             <div class="card-list">
               ${list.map((s) => {
                 const total = Math.max(1, s.total_aired_episodes || 1);
@@ -4071,6 +4803,7 @@
                           <div class="media-title" dir="auto" style="flex:1;">${esc(s.title)}</div>
                           <span class="sync-pill ${lead.cls}">${esc(lead.text)}</span>
                         </div>
+                        ${externalRatingBadgeHtml(s) ? `<div style="margin-top:3px;">${externalRatingBadgeHtml(s)}</div>` : ''}
                         <div class="shared-bars">
                           <div class="shared-bar-item">
                             <span class="shared-who">${esc(meName)}</span>
@@ -4260,7 +4993,7 @@
                   <div class="grid-poster">
                     ${posterHtml(it.poster_w342 || it.poster_w154, it.title)}
                     <span class="badge-top-right">${it.type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
-                    ${it.rating ? `<span class="badge-top-left ltr">★ ${esc(it.rating)}</span>` : ''}
+                    ${(externalRatingBadgeHtml(it) || it.rating) ? `<div class="poster-ratings-bar">${externalRatingBadgeHtml(it)}${it.rating ? `<span class="our-rate-badge ltr">★ ${esc(it.rating)}</span>` : ''}</div>` : ''}
                     <div class="grid-overlay-meta">
                       <div class="grid-title" dir="auto">${esc(it.title)}</div>
                     </div>
@@ -4325,6 +5058,7 @@
                       <div class="upnext-meta">
                         <span>${r.type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
                         ${r.year ? `<span class="ltr">${esc(r.year)}</span>` : ''}
+                        ${externalRatingBadgeHtml(r)}
                       </div>
                       ${r.overview ? `<div class="search-result-desc" dir="auto">${esc(r.overview)}</div>` : ''}
                     </div>
@@ -4437,9 +5171,37 @@
         const k = itemKey(type, tmdbId);
         if (state.busyKeys.has(k)) return Promise.resolve({ ok: false });
         state.busyKeys.add(k);
+        const seed = findSeedItem(tmdbId, type);
+        const wasInLib = Boolean(inMyLibrary(Number(tmdbId), type));
+        const isMovie = type === 'movie';
+        if (!wasInLib && seed) {
+          upsertMyItemLocal({
+            tmdb_id: Number(tmdbId),
+            type,
+            title: seed.title || '',
+            poster_path: seed.poster_path || '',
+            poster_w154: seed.poster_w154 || '',
+            poster_w342: seed.poster_w342 || seed.poster_w154 || '',
+            release_date: seed.release_date || (seed.year ? `${seed.year}-01-01` : ''),
+            imdb_id: seed.imdb_id || '',
+            imdb_rating: seed.imdb_rating ?? null,
+            tmdb_rating: seed.tmdb_rating ?? null,
+            top_rank: null,
+            list_status: status,
+            rating: '',
+            total_aired_episodes: isMovie ? 1 : 0,
+            watched_count: isMovie && status === 'completed' ? 1 : 0,
+            remaining_count: isMovie && status === 'completed' ? 0 : (isMovie ? 1 : 0),
+            next_episode: null,
+            next_future_episode: null,
+            next_air_date: '',
+            days_until_next: null,
+            updated_at: new Date().toISOString()
+          });
+        }
         renderCurrentView();
         if (isCurrentDetail(k)) setModalSyncPill('جاري الإضافة...', 'busy', 0);
-        showToast('جاري إضافة العمل وجلب الحلقات...', 'info');
+        showToast(isMovie ? 'جاري إضافة الفيلم إلى مكتبتك...' : 'جاري إضافة المسلسل وجلب الحلقات...', 'info');
 
         return new Promise((resolve) => {
           let addedRes = null;
@@ -4448,16 +5210,22 @@
             const data = await apiCall('add', { tmdb_id: Number(tmdbId), type, list_status: status }, null, 45000);
             addedRes = data;
             haptic();
-            showToast('تمت الإضافة إلى مكتبتك ✓', 'ok');
+            showToast(isMovie ? 'تمت إضافة الفيلم إلى مكتبتك ✓' : 'تمت إضافة المسلسل إلى مكتبتك ✓', 'ok');
             if (isCurrentDetail(k)) {
               state.detail.me = Object.assign({}, state.detail.me || {}, {
                 in_library: true,
                 list_status: data.item?.list_status || status,
                 rating: data.item?.rating || '',
-                watched: type === 'movie'
+                top_rank: data.item?.top_rank ?? state.detail.me?.top_rank ?? null,
+                watched: isMovie
                   ? (status === 'completed' || Number(data.item?.watched_count) > 0)
                   : Boolean(state.detail.me?.watched)
               });
+              if (data.item) {
+                state.detail.imdb_id = data.item.imdb_id || state.detail.imdb_id || '';
+                if (data.item.imdb_rating != null) state.detail.imdb_rating = data.item.imdb_rating;
+                if (data.item.tmdb_rating != null) state.detail.tmdb_rating = data.item.tmdb_rating;
+              }
               putDetailsCache(k, state.detail);
               setModalSyncPill('تمت الإضافة ✓', 'ok', 1600);
               renderDetailModal();
@@ -4466,6 +5234,7 @@
           }, {
             onError: (err) => {
               failedErr = err;
+              if (!wasInLib) removeMyItemLocal(Number(tmdbId), type);
               showToast(err.message || 'تعذّرت الإضافة', 'err');
               if (isCurrentDetail(k)) {
                 setModalSyncPill('تعذّرت الإضافة', 'err', 2600);
@@ -4482,6 +5251,73 @@
               resolve({ ok: true, item: addedRes?.item || null });
             }
           });
+        });
+      }
+
+      function quickWatchUpcoming(tmdbId, type, season, episode, btnEl) {
+        const idNum = Number(tmdbId);
+        const isMovie = type === 'movie';
+        const k = itemKey(type, idNum);
+        if (state.busyKeys.has(k)) return;
+        const it = inMyLibrary(idNum, type);
+        if (!it) return;
+        haptic();
+        state.busyKeys.add(k);
+        if (btnEl) { btnEl.disabled = true; btnEl.textContent = '...'; }
+
+        const prevSnap = {
+          list_status: it.list_status,
+          watched_count: it.watched_count,
+          remaining_count: it.remaining_count,
+          next_air_date: it.next_air_date,
+          days_until_next: it.days_until_next,
+          next_future_episode: it.next_future_episode
+        };
+
+        if (isMovie) {
+          it.list_status = 'completed';
+          it.watched_count = 1;
+          it.remaining_count = 0;
+          it.next_air_date = '';
+          it.days_until_next = null;
+          showToast('تم تحديد الفيلم كمُشاهَد ✓', 'ok');
+        } else {
+          const sNum = Number(season);
+          const eNum = Number(episode);
+          // Immediately remove from upcoming card list until server sends next unwatched future ep
+          it.next_future_episode = null;
+          it.next_air_date = '';
+          it.days_until_next = null;
+          const c = getDetailsCache(k);
+          const ep = c?.seasons?.find((s) => s.season === sNum)?.episodes?.find((e) => e.episode === eNum);
+          if (ep) { ep.watched_by_me = true; putDetailsCache(k, c); }
+          showToast(`تم تسجيل S${pad2(sNum)}E${pad2(eNum)} ✓`, 'ok');
+        }
+        recomputeSharedLocal();
+        saveCache();
+        renderCurrentView();
+
+        enqueueItemMutation(k, async () => {
+          const payload = isMovie
+            ? { tmdb_id: idNum, type: 'movie' }
+            : { tmdb_id: idNum, type: 'tv', season: Number(season), episode: Number(episode) };
+          const res = await apiCall('mark_watched', payload);
+          state.busyKeys.delete(k);
+          if (res && res.item) {
+            upsertMyItemLocal(res.item);
+          }
+          renderCurrentView();
+          return res;
+        }, {
+          onError: (err) => {
+            state.busyKeys.delete(k);
+            Object.assign(it, prevSnap);
+            recomputeSharedLocal();
+            saveCache();
+            showToast(err.message || 'تعذّر حفظ المشاهدة', 'err');
+            renderCurrentView();
+            syncLibrary(true);
+          }
         });
       }
 
@@ -4904,7 +5740,23 @@
           maybeFocusReview();
           setModalSyncPill('جاري التحديث...', 'busy', 0);
         } else {
-          state.detail = { loading: true, tmdb_id: Number(tmdbId), type };
+          const seed = (opts && opts.seed) || findSeedItem(tmdbId, type) || null;
+          state.detail = {
+            loading: true,
+            tmdb_id: Number(tmdbId),
+            type,
+            title: seed?.title || '',
+            poster_w154: seed?.poster_w154 || '',
+            poster_w342: seed?.poster_w342 || seed?.poster_w154 || '',
+            release_date: seed?.release_date || (seed?.year ? `${seed.year}-01-01` : ''),
+            overview: seed?.overview || '',
+            imdb_id: seed?.imdb_id || '',
+            imdb_rating: seed?.imdb_rating ?? null,
+            tmdb_rating: seed?.tmdb_rating ?? null,
+            me: seed && inMyLibrary(Number(tmdbId), type)
+              ? { in_library: true, list_status: seed.list_status, rating: seed.rating }
+              : { in_library: false }
+          };
           renderDetailModal();
         }
 
@@ -4959,10 +5811,31 @@
         if (sheetEl) sheetEl.classList.toggle('is-tv', state.detail.type === 'tv');
 
         if (state.detail.loading) {
+          const sd = state.detail;
+          const sdPoster = sd.poster_w342 || sd.poster_w154;
+          const sdRating = sd.me && sd.me.in_library ? sd.me.rating : null;
+          const sdPair = ratingsPairHtml(sd, sdRating, { link: true });
           contentEl.innerHTML = `
-            <div class="loader-box" style="padding:70px 20px;">
-              <div class="spinner-ring"></div>
-              جاري جلب التفاصيل والحلقات...
+            <div class="detail-hero">
+              ${sdPoster ? `<div class="detail-hero-bg" style="background-image:url('${esc(sdPoster)}')"></div>` : ''}
+              <div class="detail-top">
+                <div class="poster-lg">${posterHtml(sdPoster, sd.title)}</div>
+                <div class="detail-info">
+                  <h2 class="detail-title" dir="auto">${esc(sd.title || 'جاري التحميل...')}</h2>
+                  <div class="detail-meta">
+                    <span class="meta-pill">${sd.type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
+                    ${sd.release_date ? `<span class="meta-pill ltr">${esc(String(sd.release_date).slice(0, 4))}</span>` : ''}
+                    ${sdPair}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="detail-body">
+              ${sd.overview ? `<p class="detail-seed-overview" dir="auto">${esc(sd.overview)}</p>` : ''}
+              <div class="loader-box" style="padding:28px 16px;">
+                <div class="spinner-ring"></div>
+                ${sd.type === 'movie' ? 'جاري جلب تفاصيل الفيلم...' : 'جاري جلب المواسم والحلقات...'}
+              </div>
             </div>
           `;
           return;
@@ -5025,6 +5898,11 @@
             `}
 
             <div class="detail-actions" id="detailActionsRow">
+              ${(() => {
+                const libItem = inMyLibrary(d.tmdb_id, d.type);
+                const rankVal = Number(d.me?.top_rank ?? libItem?.top_rank) || 0;
+                return `<button type="button" class="btn-ghost rank-toggle-btn ${rankVal >= 1 ? 'is-ranked' : ''}" data-toggle-top-rank="${d.tmdb_id}" data-type="${d.type}">${rankVal >= 1 ? `★ في الأفضل (#${rankVal})` : '☆ أضف للأفضل'}</button>`;
+              })()}
               <button type="button" class="btn-ghost" id="detailRefreshBtn" ${state.detailRefreshing ? 'disabled' : ''}>${state.detailRefreshing ? '↻ جاري التحديث...' : '↻ تحديث من TMDB'}</button>
               ${state.detailConfirmDelete
                 ? `<button type="button" class="btn-danger" id="detailDeleteConfirmBtn">تأكيد الحذف النهائي</button><button type="button" class="btn-ghost btn-cancel-inline" id="detailDeleteCancelBtn">إلغاء</button>`
@@ -5157,7 +6035,7 @@
                       <button type="button" class="ep-review-btn ${hasAnyData ? 'has-data' : ''} ${isOpen ? 'open' : ''}" data-toggle-ep-drawer="${ek}" aria-label="تقييم ورأي الحلقة" title="تقييم ورأي الحلقة">★</button>
                     ` : ''}
                     ${d.me && d.me.in_library ? `
-                      <button type="button" class="check-btn ${ep.watched_by_me ? 'done' : ''}" style="width:36px;height:36px;" data-toggle-ep="${ep.episode}" data-season="${ep.season}" data-is-watched="${ep.watched_by_me ? '1' : '0'}" ${!ep.is_aired && !ep.watched_by_me ? 'disabled style="width:36px;height:36px;opacity:.3;"' : ''} aria-label="${ep.is_aired ? 'تبديل مشاهدة الحلقة' : 'لم تُعرض بعد'}">
+                      <button type="button" class="check-btn ${ep.watched_by_me ? 'done' : ''} ${!ep.is_aired ? 'future-ep-btn' : ''}" style="width:36px;height:36px;" data-toggle-ep="${ep.episode}" data-season="${ep.season}" data-is-watched="${ep.watched_by_me ? '1' : '0'}" aria-label="${ep.is_aired ? 'تبديل مشاهدة الحلقة' : 'تحديد حلقة قادمة أو مسرّبة كمشاهدة'}">
                         ${checkSvg()}
                       </button>
                     ` : ''}
@@ -5228,6 +6106,11 @@
                   ${d.type === 'tv' ? `<span class="meta-pill">${arSeasonsLabel(Number(d.total_seasons))} · ${arRatedEpsLabel(Number(d.total_aired_episodes))}</span>` : ''}
                   ${partnerBadge}
                 </div>
+                ${(() => {
+                  const myScore = d.me && d.me.in_library ? (d.type === 'tv' ? (computeEpisodeRatingAverage(d).avg ?? d.me.rating) : d.me.rating) : null;
+                  const pair = ratingsPairHtml(d, myScore, { link: true });
+                  return pair ? `<div style="margin-top:8px;">${pair}</div>` : '';
+                })()}
               </div>
             </div>
           </div>
@@ -5809,6 +6692,53 @@
             return;
           }
 
+          // Quick mark upcoming / leaked episode or movie watched (Home)
+          const qUp = target.closest('[data-watch-upcoming]');
+          if (qUp) {
+            e.stopPropagation();
+            quickWatchUpcoming(qUp.dataset.watchUpcoming, qUp.dataset.type, qUp.dataset.season, qUp.dataset.episode, qUp);
+            return;
+          }
+
+          // Top Rank picker open/close & toggle & arrow moves
+          if (target.closest('#toggleTopPickerBtn') || target.closest('#openTopPickerEmptyBtn')) {
+            state.topPickerOpen = !state.topPickerOpen || Boolean(target.closest('#openTopPickerEmptyBtn'));
+            renderCurrentView();
+            return;
+          }
+          if (target.closest('#closeTopPickerBtn')) {
+            state.topPickerOpen = false;
+            state.topPickerQuery = '';
+            renderCurrentView();
+            return;
+          }
+          const topToggle = target.closest('[data-toggle-top-rank]');
+          if (topToggle) {
+            e.stopPropagation();
+            toggleItemTopRank(topToggle.dataset.toggleTopRank, topToggle.dataset.type);
+            return;
+          }
+          const rankMove = target.closest('[data-rank-move]');
+          if (rankMove) {
+            e.stopPropagation();
+            const dir = rankMove.dataset.rankMove;
+            const id = Number(rankMove.dataset.rankId);
+            const t = rankMove.dataset.rankType;
+            const ordered = getTopRankedItems();
+            const idx = ordered.findIndex((x) => itemKey(x.type, x.tmdb_id) === itemKey(t, id));
+            const targetIdx = dir === 'up' ? idx - 1 : idx + 1;
+            if (idx >= 0 && targetIdx >= 0 && targetIdx < ordered.length) {
+              const prevMap = snapshotTopRanks();
+              const tmp = ordered[idx];
+              ordered[idx] = ordered[targetIdx];
+              ordered[targetIdx] = tmp;
+              haptic();
+              persistTopRankOrder(ordered, prevMap, true);
+              renderCurrentView();
+            }
+            return;
+          }
+
           // Quick add item (Search or Partner)
           const qAdd = target.closest('[data-quick-add]');
           if (qAdd) {
@@ -5971,6 +6901,8 @@
             state.libFilterStatus = 'all';
             state.libSort = 'recent';
             state.libQuery = '';
+            state.topPickerOpen = false;
+            state.topPickerQuery = '';
             state.sharedSubTab = 'shared';
             state.partnerFilterStatus = 'all';
             state.reviewsFilter = 'all';
@@ -6627,6 +7559,15 @@
                 runSearch(trimmed);
               }, SEARCH_DEBOUNCE_MS);
             }
+          } else if (e.target && e.target.id === 'topPickerSearch') {
+            state.topPickerQuery = e.target.value;
+            const sel = e.target.selectionStart || e.target.value.length;
+            renderCurrentView();
+            const nxt = $('#topPickerSearch');
+            if (nxt) {
+              nxt.focus();
+              try { nxt.setSelectionRange(sel, sel); } catch (_) {}
+            }
           }
         });
 
@@ -6664,9 +7605,31 @@
 
       // ===== Extras: library search, backup =====
       function partnerActivityHtml() {
-        const list = (state.library.partner_activity || []).slice(0, 3);
+        const list = (state.library.partner_activity || []).slice(0, 4);
         if (!list.length) return '';
-        return `<div class="section-head"><h2 class="section-title"><span class="dot"></span>آخر مشاهدات ${esc(userLabel(partnerKey()))}</h2></div><div class="card-list" style="margin-bottom:14px;">${list.map((a) => `<div class="glass-card" role="button" tabindex="0" data-open-detail="${Number(a.tmdb_id)}" data-type="${a.type === 'movie' ? 'movie' : 'tv'}" style="cursor:pointer;"><div class="media-title" dir="auto">${esc(a.title)}</div><div class="upnext-meta">${a.type === 'tv' ? `<span class="ltr">S${pad2(a.season)} · E${pad2(a.episode)}</span>` : '<span>فيلم</span>'}<span class="ltr">${esc(String(a.watched_at || '').slice(0, 10))}</span></div></div>`).join('')}</div>`;
+        const pName = userLabel(partnerKey());
+        return `
+          <div class="partner-compact-wrap">
+            <div class="section-head" style="margin-top:4px;margin-bottom:8px;">
+              <h2 class="section-title"><span class="dot"></span>آخر مشاهدات ${esc(pName)}</h2>
+              <span class="section-count">${list.length}</span>
+            </div>
+            <div class="partner-compact-list">
+              ${list.map((a) => `
+                <div class="partner-compact-row" role="button" tabindex="0" data-open-detail="${Number(a.tmdb_id)}" data-type="${a.type === 'movie' ? 'movie' : 'tv'}">
+                  <div class="partner-compact-poster">${posterHtml(a.poster_w154, a.title)}</div>
+                  <div class="partner-compact-info">
+                    <div class="partner-compact-title" dir="auto">${esc(a.title)}</div>
+                    <div class="partner-compact-meta">
+                      ${a.type === 'tv' ? `<span class="ltr">S${pad2(a.season)} · E${pad2(a.episode)}</span>` : '<span>فيلم</span>'}
+                    </div>
+                  </div>
+                  <span class="partner-compact-time">${esc(formatCompactActivityDate(a.watched_at))}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
       }
       function filterLibrary() {
         if (state.tab !== 'library') return;
