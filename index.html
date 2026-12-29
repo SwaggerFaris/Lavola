@@ -2792,7 +2792,7 @@
       const STORE_CACHE = 'lavola_cache_v1';
       const STORE_DETAILS_CACHE = 'lavola_details_cache_v1';
       const STORE_EP_REVIEWS = 'lavola_ep_reviews_v1';
-      const APP_VERSION = '1.4.0';
+      const APP_VERSION = '1.4.1';
       const DETAILS_CACHE_MAX = 20;
       const SEARCH_CACHE_MAX = 40;
       const WATCH_BATCH_DEBOUNCE_MS = 450;
@@ -3400,8 +3400,11 @@
         destroyTopRankSortable();
         const el = $('#topRankList');
         if (!el || typeof Sortable === 'undefined') return;
+        const canDrag = state.libFilterType === 'all' && !(state.libQuery || '').trim();
+        if (!canDrag) return;
         topRankSortable = new Sortable(el, {
           handle: '.drag-handle',
+          disabled: !canDrag,
           animation: 180,
           ghostClass: 'sortable-ghost',
           chosenClass: 'sortable-chosen',
@@ -3746,22 +3749,44 @@
             const prev = prevMap[k];
             const meEpAvg = meIt.episode_avg_rating !== undefined ? meIt.episode_avg_rating : (prev ? prev.me_episode_avg_rating : undefined);
             const pEpAvg = pIt.episode_avg_rating !== undefined ? pIt.episode_avg_rating : (prev ? prev.partner_episode_avg_rating : undefined);
+            const meEpCount = meIt.episode_ratings_count !== undefined ? meIt.episode_ratings_count : (prev ? prev.me_episode_ratings_count : undefined);
+            const pEpCount = pIt.episode_ratings_count !== undefined ? pIt.episode_ratings_count : (prev ? prev.partner_episode_ratings_count : undefined);
+            const imdbRating = (meIt.imdb_rating !== null && meIt.imdb_rating !== undefined)
+              ? meIt.imdb_rating
+              : ((pIt.imdb_rating !== null && pIt.imdb_rating !== undefined) ? pIt.imdb_rating : (prev ? prev.imdb_rating : null));
+            const tmdbRating = (meIt.tmdb_rating !== null && meIt.tmdb_rating !== undefined)
+              ? meIt.tmdb_rating
+              : ((pIt.tmdb_rating !== null && pIt.tmdb_rating !== undefined) ? pIt.tmdb_rating : (prev ? prev.tmdb_rating : null));
             shared.push({
               tmdb_id: meIt.tmdb_id,
               type: meIt.type,
               title: meIt.title,
               poster_w154: meIt.poster_w154,
               poster_w342: meIt.poster_w342,
+              runtime: meIt.runtime !== undefined ? meIt.runtime : (prev ? prev.runtime : 0),
+              imdb_id: meIt.imdb_id || pIt.imdb_id || (prev ? prev.imdb_id : '') || '',
+              imdb_rating: imdbRating,
+              tmdb_rating: tmdbRating,
               total_aired_episodes: meIt.total_aired_episodes,
               me_status: meIt.list_status,
               me_watched: meIt.watched_count,
+              me_remaining: meIt.remaining_count !== undefined ? meIt.remaining_count : (prev ? prev.me_remaining : undefined),
+              me_watched_minutes: meIt.watched_minutes !== undefined ? meIt.watched_minutes : (prev ? prev.me_watched_minutes : undefined),
+              me_watched_duration: meIt.watched_duration !== undefined ? meIt.watched_duration : (prev ? prev.me_watched_duration : undefined),
+              me_last_watched_at: meIt.last_watched_at !== undefined ? meIt.last_watched_at : (prev ? prev.me_last_watched_at : undefined),
               me_rating: meIt.rating,
               me_episode_avg_rating: meEpAvg,
+              me_episode_ratings_count: meEpCount,
               me_next: meIt.next_episode ? (`S${pad2(meIt.next_episode.season)}E${pad2(meIt.next_episode.episode)}`) : '',
               partner_status: pIt.list_status,
               partner_watched: pIt.watched_count,
+              partner_remaining: pIt.remaining_count !== undefined ? pIt.remaining_count : (prev ? prev.partner_remaining : undefined),
+              partner_watched_minutes: pIt.watched_minutes !== undefined ? pIt.watched_minutes : (prev ? prev.partner_watched_minutes : undefined),
+              partner_watched_duration: pIt.watched_duration !== undefined ? pIt.watched_duration : (prev ? prev.partner_watched_duration : undefined),
+              partner_last_watched_at: pIt.last_watched_at !== undefined ? pIt.last_watched_at : (prev ? prev.partner_last_watched_at : undefined),
               partner_rating: pIt.rating,
               partner_episode_avg_rating: pEpAvg,
+              partner_episode_ratings_count: pEpCount,
               partner_next: pIt.next_episode ? (`S${pad2(pIt.next_episode.season)}E${pad2(pIt.next_episode.episode)}`) : ''
             });
           }
