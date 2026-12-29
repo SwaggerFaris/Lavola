@@ -2384,7 +2384,7 @@
       const STORE_CACHE = 'lavola_cache_v1';
       const STORE_DETAILS_CACHE = 'lavola_details_cache_v1';
       const STORE_EP_REVIEWS = 'lavola_ep_reviews_v1';
-      const APP_VERSION = '1.3.0';
+      const APP_VERSION = '1.3.1';
       const DETAILS_CACHE_MAX = 20;
       const SEARCH_CACHE_MAX = 40;
       const WATCH_BATCH_DEBOUNCE_MS = 450;
@@ -2985,17 +2985,23 @@
         }
         const timer = setTimeout(() => ctrl.abort(), timeoutMs);
         try {
+          const bodyStr = JSON.stringify(Object.assign({
+            token: cfg.token,
+            user: cfg.user,
+            pin: cfg.pin,
+            action
+          }, extra));
+          const bodyBytes = typeof TextEncoder !== 'undefined'
+            ? new TextEncoder().encode(bodyStr).length
+            : bodyStr.length * 2;
+          const useKeepalive = /mark_|batch_watched/.test(String(action)) && bodyBytes < 55000;
+
           const resp = await fetch(cfg.apiUrl, {
             method: 'POST',
-            keepalive: /mark_|batch_watched/.test(String(action)),
+            keepalive: useKeepalive,
             redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(Object.assign({
-              token: cfg.token,
-              user: cfg.user,
-              pin: cfg.pin,
-              action
-            }, extra)),
+            body: bodyStr,
             signal: ctrl.signal
           });
 
@@ -5380,14 +5386,24 @@
           }
 
           let avgRes = null;
+          const serverSyncedRating = Boolean(
+            revRes && (
+              revRes.library_rating_synced === true ||
+              (revRes.item && String(revRes.item.rating ?? '') === String(nextShowRating))
+            )
+          );
           if (ratingChanged && fieldSeq.get(rSeqKey) === rSeq) {
-            avgRes = await apiCall('update_item', {
-              tmdb_id: Number(d.tmdb_id),
-              type: 'tv',
-              rating: nextShowRating
-            });
-            if (myEpoch !== sessionEpoch || !state.cfg) return null;
-            if (fieldSeq.get(rSeqKey) === rSeq) clearPendingFieldKey(k, 'rating');
+            if (serverSyncedRating) {
+              clearPendingFieldKey(k, 'rating');
+            } else {
+              avgRes = await apiCall('update_item', {
+                tmdb_id: Number(d.tmdb_id),
+                type: 'tv',
+                rating: nextShowRating
+              });
+              if (myEpoch !== sessionEpoch || !state.cfg) return null;
+              if (fieldSeq.get(rSeqKey) === rSeq) clearPendingFieldKey(k, 'rating');
+            }
           }
 
           const rm = pendingEpisodeReviews.get(k);
@@ -5459,13 +5475,14 @@
         if (stEl) { stEl.textContent = 'جاري الحفظ...'; stEl.className = 'ep-drawer-status'; }
 
         let syncedReview = false;
+        let revRes = null;
         enqueueItemMutation(k, async () => {
           if (state.caps.epReview) {
             try {
               const payload = cleanN
                 ? { tmdb_id: Number(d.tmdb_id), type: 'movie', season: 0, episode: 0, note: cleanN, include_item: true }
                 : { tmdb_id: Number(d.tmdb_id), type: 'movie', season: 0, episode: 0, delete: true };
-              await apiCall('save_episode_review', payload);
+              revRes = await apiCall('save_episode_review', payload);
               syncedReview = true;
             } catch (revErr) {
               if (isUnsupportedActionError(revErr)) {
@@ -5498,7 +5515,7 @@
             }
             putDetailsCache(k, state.detail);
           }
-          return true;
+          return revRes || true;
         }, {
           onError: (err) => {
             if (myEpoch !== sessionEpoch || !state.cfg) return;
@@ -6071,7 +6088,7 @@
               });
               if (fieldSeq.get(seqKey) === seq) {
                 clearPendingFieldKey(k, 'list_status');
-                if (d.type === 'movie' && (newSt === 'completed' || newSt === 'planned')) {
+                if (d.type === 'movie') {
                   clearPendingFieldKey(k, 'movieWatched');
                 }
               }
@@ -6708,7 +6725,13 @@
               watched: eps.filter((e) => e.watched_by_me).map((e) => [e.season, e.episode]),
               reviews: movie
                 ? (d.me?.review ? [[0, 0, it.rating || '', d.me.review]] : [])
-                : eps.filter((e) => e.my_rating || e.my_review).map((e) => [e.season, e.episode, e.my_rating || '', e.my_review || ''])
+                : eps.filter((e) => {
+                    const rv = extractEpReviewFromServer(e);
+                    return rv.my_rating !== '' || rv.my_note !== '';
+                  }).map((e) => {
+                    const rv = extractEpReviewFromServer(e);
+                    return [e.season, e.episode, rv.my_rating, rv.my_note];
+                  })
             });
           }
           const data = { format: 'lavola-backup', version: 2, exported_at: new Date().toISOString(), user: state.cfg.user, items };
@@ -6759,12 +6782,32 @@
                 const missing = (x.watched || [])
                   .filter(([s, e]) => byKey.has(`${s}-${e}`) && !byKey.get(`${s}-${e}`).watched_by_me)
                   .map(([season, episode]) => ({ season, episode }));
-                if (missing.length) await apiCall('batch_watched', { ...base, episodes: missing }, null, 45000);
+                if (missing.length) {
+                  const updates = missing.map(({ season, episode }) => ({ season, episode, watched: true }));
+                  if (state.caps.batchWatched) {
+                    try {
+                      await apiCall('batch_watched', { ...base, updates }, null, 45000);
+                    } catch (batchErr) {
+                      if (!isUnsupportedActionError(batchErr)) throw batchErr;
+                      state.caps.batchWatched = false;
+                      for (const u of updates) {
+                        await apiCall('mark_watched', { ...base, season: u.season, episode: u.episode }, null, 30000);
+                      }
+                    }
+                  } else {
+                    for (const u of updates) {
+                      await apiCall('mark_watched', { ...base, season: u.season, episode: u.episode }, null, 30000);
+                    }
+                  }
+                }
                 if (isNew) await apiCall('update_item', { ...base, list_status: status });
               }
               for (const [season, episode, rating, note] of x.reviews || []) {
                 const e = byKey.get(`${season}-${episode}`);
-                const exists = x.type === 'movie' ? d.me?.review : (e?.my_rating || e?.my_review);
+                const rv = e ? extractEpReviewFromServer(e) : null;
+                const exists = x.type === 'movie'
+                  ? Boolean(String(d.me?.review || '').trim())
+                  : Boolean(rv && (rv.my_rating !== '' || rv.my_note !== ''));
                 if (!exists) await apiCall('save_episode_review', { ...base, season, episode, rating, note });
               }
             } catch (_) { failed++; }
